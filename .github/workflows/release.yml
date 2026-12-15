@@ -17,7 +17,7 @@ jobs:
         include:
           - os: ubuntu-latest
             kind: linux
-          - os: macos-latest
+          - os: macos-15-intel
             kind: mac
           - os: windows-latest
             kind: windows
