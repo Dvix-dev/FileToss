@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#inicio-rápido-para-todos"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-15130f?style=for-the-badge&logo=windows11&logoColor=ece6da" alt="Windows 10 u 11"></a>
+  <a href="#inicio-rápido-para-todos"><img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-15130f?style=for-the-badge&logo=windows11&logoColor=ece6da" alt="Windows, Linux y macOS"></a>
   <a href="#cómo-funciona-por-dentro"><img src="https://img.shields.io/badge/Rust-nativo-d63a1a?style=for-the-badge&logo=rust&logoColor=ffffff" alt="Rust nativo"></a>
   <a href="#cómo-funciona-por-dentro"><img src="https://img.shields.io/badge/Tamaño-1.49%20MB-2c6a3a?style=for-the-badge" alt="Ejecutable de 1.49 MB"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-MIT-15130f?style=for-the-badge" alt="Licencia MIT"></a>
@@ -24,19 +24,19 @@
 
 ## ¿Qué es FileToss?
 
-FileToss es un limpiador de disco para Windows con una idea muy simple: **pesar primero, borrar después**.
+FileToss es un limpiador de disco para **Windows, Linux y macOS** con una idea muy simple: **pesar primero, borrar después**.
 
 En lugar de buscar archivos gigantes dentro de carpetas interminables, FileToss analiza una carpeta o una unidad completa, ordena el contenido de mayor a menor tamaño y te lo muestra como un mazo de tarjetas. Revisas una tarjeta, miras la vista previa y decides con una tecla:
 
 | Decisión | Tecla | Qué ocurre |
 | --- | --- | --- |
-| **Tirar** | `←` o `A` | El archivo o la carpeta va a la **Papelera de reciclaje** de Windows. |
+| **Tirar** | `←` o `A` | El archivo o la carpeta va a la **Papelera** del sistema. |
 | **Conservar** | `→` o `D` | El elemento se queda donde está. |
 | **Deshacer** | `Z` | Recupera tu última decisión durante los 4 segundos de margen. |
 
-Nada se borra de forma permanente en el PC: todo entra primero en la Papelera de reciclaje. Puedes recuperarlo hasta que vacíes la Papelera.
+Nada se borra de forma permanente en el PC: todo entra primero en la Papelera del sistema (Papelera de reciclaje en Windows, Papelera en macOS y Papelera de escritorio en Linux). Puedes recuperarlo hasta que vacíes la Papelera.
 
-FileToss también puede conectarse a un **teléfono Android por USB** (MTP) para ver qué ocupa espacio y borrar contenido desde la misma interfaz. En el teléfono, borrar sí es permanente.
+En Windows, FileToss también puede conectarse a un **teléfono Android por USB** (MTP) para ver qué ocupa espacio y borrar contenido desde la misma interfaz. En el teléfono, borrar sí es permanente.
 
 > **Privacidad primero:** la aplicación corre solo en `127.0.0.1` (tu propia PC), no envía datos a ningún servidor y no necesita internet. Las fuentes y la interfaz vienen dentro del ejecutable.
 
@@ -48,10 +48,27 @@ Esta guía es para cualquier persona, aunque nunca haya usado una herramienta as
 
 ### 1. Abre FileToss
 
-1. Entra a la carpeta **`dist`** del proyecto.
-2. Haz doble clic en **`FileToss.exe`**.
-3. Se abrirá una ventana negra de consola y, un segundo después, tu navegador abrirá **`http://127.0.0.1:8765`**.
-4. **Deja la ventana negra abierta mientras uses la aplicación.** Si la cierras (o pulsas `Ctrl+C`), FileToss se apaga.
+Descarga el archivo de la [última release](https://github.com/Dvix-dev/FileToss/releases/latest) según tu sistema:
+
+| Sistema | Archivo |
+| --- | --- |
+| Windows 10/11 (x64) | `FileToss.exe` |
+| Linux (x64) | `FileToss-linux-x86_64` |
+| macOS Apple Silicon | `FileToss-macos-arm64` |
+| macOS Intel | `FileToss-macos-x86_64` |
+
+En Windows, haz doble clic en **`FileToss.exe`**. En Linux y macOS, dale permiso de ejecución y ábrelo desde una terminal:
+
+```sh
+chmod +x FileToss-linux-x86_64
+./FileToss-linux-x86_64
+```
+
+En macOS usa `FileToss-macos-arm64` o `FileToss-macos-x86_64` en lugar de `FileToss-linux-x86_64`. Si Gatekeeper bloquea el archivo descargado, ejecuta `xattr -d com.apple.quarantine FileToss-macos-arm64` (con el nombre de tu archivo) o ábrelo desde **Ajustes del Sistema → Privacidad y seguridad**.
+
+Se abrirá una ventana de consola y, un segundo después, tu navegador abrirá **`http://127.0.0.1:8765`**. **Deja la ventana abierta mientras uses la aplicación.** Si la cierras (o pulsas `Ctrl+C`), FileToss se apaga.
+
+También puedes ejecutar la versión de desarrollo de la carpeta **`dist`** en Windows.
 
 > **¿Windows muestra un aviso de seguridad?** Es normal en programas sin firma comercial. Pulsa **Más información** y después **Ejecutar de todas formas**. El programa no necesita administrador para funcionar.
 
@@ -96,7 +113,7 @@ Para cada tarjeta:
 
 ### 4. Libera el espacio de verdad
 
-Cuando envías algo a la Papelera, el archivo **sigue ocupando espacio en el disco** hasta que vacías la Papelera. El botón **Vaciar papelera** de la parte superior abre el aviso nativo de Windows para vaciarla. Hazlo solo cuando estés seguro de que no necesitas recuperar nada.
+Cuando envías algo a la Papelera, el archivo **sigue ocupando espacio en el disco** hasta que vacías la Papelera. El botón **Vaciar papelera** de la parte superior abre el aviso nativo de Windows; en Linux y macOS vacía la Papelera del sistema directamente. Hazlo solo cuando estés seguro de que no necesitas recuperar nada.
 
 En la parte superior también ves:
 
@@ -106,6 +123,8 @@ En la parte superior también ves:
 FileToss es **gratis y sin límites**: puedes tirar todo lo que quieras, sin cuenta ni licencia.
 
 ### 5. Si conectas un teléfono Android
+
+El soporte de teléfonos por USB solo está disponible en Windows.
 
 1. Conecta el teléfono por USB y desbloquéalo.
 2. En el teléfono, acepta el permiso de **transferencia de archivos** (MTP).
@@ -125,12 +144,12 @@ Cierra la ventana negra de consola o pulsa `Ctrl+C` en ella. También puedes cer
 - **Interfaz en inglés y español**: selector **EN | ES** en la barra superior, detección automática del idioma del navegador y preferencia guardada.
 - **Tamaño real de cada carpeta**, ordenado de mayor a menor, con contadores de archivos y bytes en directo.
 - **Vistas previas** de imágenes, videos con búsqueda de posición, audio, PDF, texto, contenido de archivos ZIP y miniaturas de carpetas.
-- **Borrado seguro al PC**: todo va a la Papelera de reciclaje con opción de deshacer.
+- **Borrado seguro al PC**: todo va a la Papelera del sistema con opción de deshacer.
 - **Protección integrada**: no se pueden tirar raíces de unidades ni carpetas críticas del sistema como `C:\Windows`.
 - **Detección de archivos en la nube** (OneDrive y similares) para no confundir espacio real con espacio disponible solo en internet.
 - **Teléfonos Android por USB** con escaneo progresivo y carpetas ocultas incluidas.
 - **Funciona sin conexión**: no hay peticiones externas, ni CDN, ni telemetría.
-- **Ejecutable único y ligero**: un solo `.exe` de **1.49 MB** con la interfaz, el icono y las fuentes incluidas.
+- **Ejecutable único y ligero**: un solo archivo (el `.exe` de Windows pesa **1.49 MB**) con la interfaz, el icono y las fuentes incluidas.
 
 ---
 
@@ -155,7 +174,7 @@ Cierra la ventana negra de consola o pulsa `Ctrl+C` en ella. También puedes cer
 
 ## ⚙️ Cómo funciona por dentro
 
-FileToss está escrito en **Rust** con código nativo de Windows y un servidor local asíncrono. La interfaz, las fuentes y el icono se incrustan dentro del ejecutable, por lo que no necesita archivos externos ni conexión a internet.
+FileToss está escrito en **Rust** con integración nativa en Windows, Linux y macOS y un servidor local asíncrono. La interfaz, las fuentes y el icono se incrustan dentro del ejecutable, por lo que no necesita archivos externos ni conexión a internet.
 
 ### Rendimiento medido
 
@@ -169,7 +188,7 @@ Pruebas con la caché en caliente en Windows 10/11, mediana de 3 ejecuciones:
 ### Decisiones técnicas
 
 - **Escáner paralelo:** cada nivel de carpetas se recorre con **Rayon**; los contadores de progreso usan atómicos sin bloqueo y el montículo de los 500 archivos más grandes filtra sin tomar cerrojos para archivos pequeños.
-- **Código nativo de Windows:** Papelera de reciclaje con `SHFileOperationW`, medidor de Papelera con `SHQueryRecycleBinW`, unidades con `GetDiskFreeSpaceExW`, abrir archivos con `ShellExecuteW`, fecha local con `GetLocalTime` y acceso a teléfonos con la API **Windows Portable Devices (WPD/MTP)**.
+- **Integración nativa:** en Windows usa la API de Windows (`SHFileOperationW`, `SHQueryRecycleBinW`, `GetDiskFreeSpaceExW`, `ShellExecuteW` y **Windows Portable Devices (WPD/MTP)** para teléfonos). En Linux usa la especificación de la Papelera de escritorio (`.trashinfo`), `df` y `xdg-open`. En macOS usa `~/.Trash` y `open`.
 - **Servidor local:** **Tokio** (2 hilos de trabajo) + **Axum**. Los archivos grandes se transmiten en streaming con control de flujo, no se copian enteros a memoria, y se admite `Range` para audio, video y PDF.
 - **Dependencias ligeras:** el lector de ZIP/ZIP64 es propio, la tabla de tipos MIME es fija, los recursos web se incrustan con `include_bytes!` y las fuentes son solo latinas.
 - **Ejecutable pequeño:** `lto = "fat"`, una unidad de compilación, `panic = "abort"` y `strip = true`. Resultado: **1,49 MB**.
@@ -190,7 +209,7 @@ Pruebas con la caché en caliente en Windows 10/11, mediana de 3 ejecuciones:
 ```text
 FileToss/
 ├─ dist/
-│  └─ FileToss.exe         Ejecutable listo para usar (1,49 MB)
+│  └─ FileToss.exe         Ejecutable de Windows listo para usar (1,49 MB)
 ├─ assets/
 │  └─ icon.png             Icono de la aplicación
 ├─ static/                 Interfaz web incrustada en el ejecutable
@@ -203,7 +222,8 @@ FileToss/
 │  ├─ main.rs              Arranque, puerto, navegador y servidor Tokio
 │  ├─ api.rs               Rutas, seguridad, JSON, streaming y Range
 │  ├─ scan.rs              Escáner local paralelo con Rayon
-│  ├─ phone.rs             Soporte nativo MTP/WPD
+│  ├─ phone.rs             Soporte nativo MTP/WPD (Windows)
+│  ├─ phone_stub.rs        Sin teléfonos en Linux y macOS
 │  ├─ shell.rs             Papelera, unidades, Explorador y abrir archivos
 │  ├─ peek.rs              Vistas previas, ZIP/ZIP64 y texto
 │  ├─ mime.rs              Tabla fija de tipos MIME
@@ -222,24 +242,25 @@ FileToss/
 
 ## 🛠️ Compilar desde el código
 
-Solo necesitas **Rust** con el objetivo MSVC y los **Visual Studio Build Tools / Windows SDK** (para el icono del ejecutable).
+Solo necesitas **Rust**. En Windows, el objetivo MSVC y los **Visual Studio Build Tools / Windows SDK** (para el icono del ejecutable). En Linux, un enlazador C estándar (`gcc` o `clang`). En macOS, las **Command Line Tools** de Xcode.
 
 ```sh
 cargo run --release
 ```
 
-Para compilar y dejar el ejecutable listo en `dist\FileToss.exe`:
+Para compilar en tu sistema:
+
+```sh
+cargo build --release
+```
+
+En Windows, para dejar además el ejecutable listo en `dist\FileToss.exe`:
 
 ```bat
 build.bat
 ```
 
-Equivale a:
-
-```sh
-cargo build --release
-copy target\release\filetoss.exe dist\FileToss.exe
-```
+El flujo de **GitHub Actions** (`.github/workflows/release.yml`) ejecuta las pruebas y compila los binarios de Windows, Linux y macOS; al subir una etiqueta `v*` publica la release con `FileToss.exe`, `FileToss-linux-x86_64`, `FileToss-macos-x86_64` y `FileToss-macos-arm64`.
 
 Si no tienes `rc.exe` disponible, la compilación sigue funcionando y solo omite el icono incrustado con un aviso.
 

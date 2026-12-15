@@ -2,6 +2,10 @@ mod api;
 mod mime;
 mod model;
 mod peek;
+#[cfg(windows)]
+mod phone;
+#[cfg(not(windows))]
+#[path = "phone_stub.rs"]
 mod phone;
 mod safety;
 mod scan;

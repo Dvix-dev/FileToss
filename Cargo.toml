@@ -1,6 +1,6 @@
 [package]
 name = "filetoss"
-version = "0.3.2"
+version = "0.4.0"
 edition = "2021"
 description = "FileToss: find what fills your PC, then toss files to the Recycle Bin or keep them."
 license = "MIT"

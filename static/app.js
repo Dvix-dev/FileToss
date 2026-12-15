@@ -35,7 +35,7 @@ const I18N = {
     hintUp: "<kbd>Backspace</kbd> up a level",
     hintUndo: "<kbd>Z</kbd> undo",
     hintPlay: "<kbd>Space</kbd> play/pause",
-    hintExplorer: "<kbd>E</kbd> show in Explorer",
+    hintExplorer: "<kbd>E</kbd> show in {explorer}",
     hintOpenFile: "<kbd>O</kbd> open file",
     hintSwitchList: "<kbd>Tab</kbd> switch list",
     driveFree: "{size} free",
@@ -72,7 +72,7 @@ const I18N = {
     lockedWord: "locked",
     moreItems: "+ {n} more",
     dirHint: "Press <kbd>Enter</kbd> to go inside and see what each of these weighs",
-    noPreview: "No preview for this type — <kbd>O</kbd> opens it, <kbd>E</kbd> shows it in Explorer",
+    noPreview: "No preview for this type — <kbd>O</kbd> opens it, <kbd>E</kbd> shows it in {explorer}",
     cleared: "Cleared",
     nothingLeft: "Nothing left to judge here.",
     doneHints: "<kbd>Backspace</kbd> go up a level &nbsp; <kbd>Tab</kbd> switch list &nbsp; <kbd>R</kbd> rescan",
@@ -135,7 +135,7 @@ const I18N = {
     hintUp: "<kbd>Backspace</kbd> subir un nivel",
     hintUndo: "<kbd>Z</kbd> deshacer",
     hintPlay: "<kbd>Space</kbd> reproducir/pausar",
-    hintExplorer: "<kbd>E</kbd> ver en el Explorador",
+    hintExplorer: "<kbd>E</kbd> ver en {explorer}",
     hintOpenFile: "<kbd>O</kbd> abrir archivo",
     hintSwitchList: "<kbd>Tab</kbd> cambiar lista",
     driveFree: "{size} libres",
@@ -172,7 +172,7 @@ const I18N = {
     lockedWord: "bloqueado",
     moreItems: "+ {n} más",
     dirHint: "Pulsa <kbd>Enter</kbd> para entrar y ver cuánto pesa cada cosa",
-    noPreview: "Sin vista previa para este tipo — <kbd>O</kbd> lo abre y <kbd>E</kbd> lo muestra en el Explorador",
+    noPreview: "Sin vista previa para este tipo — <kbd>O</kbd> lo abre y <kbd>E</kbd> lo muestra en {explorer}",
     cleared: "Todo revisado",
     nothingLeft: "No queda nada por decidir aquí.",
     doneHints: "<kbd>Backspace</kbd> subir un nivel &nbsp; <kbd>Tab</kbd> cambiar lista &nbsp; <kbd>R</kbd> volver a analizar",
@@ -218,11 +218,18 @@ let LANG = savedLang === "en" || savedLang === "es"
   ? savedLang
   : ((navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en");
 
+function explorerWord() {
+  if (S.platform === "macos") return LANG === "es" ? "el Finder" : "Finder";
+  if (S.platform === "linux") return LANG === "es" ? "el gestor de archivos" : "the file manager";
+  return LANG === "es" ? "el Explorador" : "Explorer";
+}
+
 function t(k, vars) {
   let s = (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
   if (vars) {
     for (const [name, val] of Object.entries(vars)) s = s.split(`{${name}}`).join(String(val));
   }
+  if (s.includes("{explorer}")) s = s.split("{explorer}").join(explorerWord());
   return s;
 }
 
@@ -240,6 +247,8 @@ const SPOT_ES = {
   "Music": "Música",
   "AppData Local": "AppData Local",
   "Home": "Inicio",
+  "Cache": "Caché",
+  "Movies": "Películas",
   "Temp": "Temp",
   "DCIM": "DCIM",
   "Download": "Descargas",
@@ -263,6 +272,10 @@ const SERVER_ES = {
   "This is a core user folder - open it and bin things inside instead.": "Esta es una carpeta principal del usuario: ábrela y tira cosas de dentro.",
   "System / installed-program files. Uninstall apps via Windows Settings instead.": "Archivos del sistema o de programas instalados. Desinstala las apps desde Configuración de Windows.",
   "Windows system file.": "Archivo del sistema de Windows.",
+  "System / installed-program files. Uninstall apps with your system's software manager instead.": "Archivos del sistema o de programas instalados. Desinstala las apps con el gestor de software del sistema.",
+  "Cache: apps can rebuild these files, but deleting them may slow apps down until they do.": "Caché: las apps pueden reconstruir estos archivos, pero borrarlos puede hacer que vayan más lentas hasta que lo hagan.",
+  "App settings: apps store preferences here. Deleting can reset an app.": "Ajustes de apps: las apps guardan aquí sus preferencias. Borrarlos puede restablecer una app.",
+  "Android phones over USB are only supported on Windows.": "Los teléfonos Android por USB solo se admiten en Windows.",
   "AppData: apps store settings here. Temp/cache folders are usually safe; others may break an app.": "AppData: las apps guardan ajustes aquí. Las carpetas Temp/caché suelen ser seguras; otras pueden romper una app.",
   "That's the whole phone or a whole storage - open it and delete things inside.": "Ese es todo el teléfono o todo un almacenamiento: ábrelo y borra cosas de dentro.",
   "The Android system folder holds every app's data. Open it to look, but it can't be deleted whole.": "La carpeta Android del sistema guarda los datos de todas las apps. Ábrela para mirar, pero no se puede borrar entera.",
@@ -350,13 +363,18 @@ const S = {
   info: null,
   bin: null,
   phones: null,
+  platform: null,
 };
 
 const isPhonePath = (p) => p.toLowerCase().startsWith("mtp:");
 const onPhone = () => !!(S.result && isPhonePath(S.result.root));
 
-const key = (p) => p.toLowerCase().replace(/[\\/]+$/, "");
-const under = (child, parent) => key(child).startsWith(key(parent) + "\\");
+const sep = () => (S.platform === "windows" ? "\\" : "/");
+const key = (p) => {
+  const s = String(p);
+  return (S.platform === "linux" ? s : s.toLowerCase()).replace(/[\\/]+$/, "");
+};
+const under = (child, parent) => key(child).startsWith(key(parent) + sep());
 const fileUrl = (p) => "/api/file?path=" + encodeURIComponent(p);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -441,7 +459,7 @@ function renderBin(bin) {
 function renderStartInfo() {
   const info = S.info;
   if (!info) return;
-  $("#pathInput").placeholder = info.home + "\\Downloads";
+  $("#pathInput").placeholder = info.home + sep() + "Downloads";
   $("#spots").innerHTML = info.spots.map((s, i) =>
     `<button class="spot" style="animation-delay:${i * 35}ms" data-path="${esc(s.path)}">${esc(spotLabel(s.label))}<small>${esc(s.path)}</small></button>`).join("");
   $("#driveSpots").innerHTML = info.drives.map((d, i) =>
@@ -451,6 +469,8 @@ function renderStartInfo() {
 async function loadInfo() {
   const info = await api("/api/info");
   S.info = info;
+  S.platform = info.platform || "windows";
+  applyStatic();
   renderDrives(info.drives);
   renderBin(info.bin);
   renderStartInfo();
@@ -583,14 +603,29 @@ function render() {
 
 function renderCrumbs() {
   const root = S.result.root;
-  const parts = root.split("\\").filter(Boolean);
+  if (isPhonePath(root)) {
+    const parts = root.slice(4).split("\\").filter(Boolean);
+    let acc = "mtp:";
+    const out = parts.map((p, i) => {
+      acc = i === 0 ? acc + p : acc + "\\" + p;
+      const label = i === 0 ? p + " " + t("phoneCrumbs") : p;
+      return `<button data-path="${esc(acc)}">${esc(label)}</button>`;
+    });
+    $("#crumbs").innerHTML = out.join('<span class="sep">\\</span>');
+    return;
+  }
+  const s = sep();
+  const parts = root.split(/[\\/]/).filter(Boolean);
   let acc = "";
   const out = parts.map((p, i) => {
-    acc = i === 0 ? p + "\\" : acc.replace(/\\$/, "") + "\\" + p;
-    const label = i === 0 && isPhonePath(p) ? p.slice(4) + " " + t("phoneCrumbs") : p;
-    return `<button data-path="${esc(acc)}">${esc(label)}</button>`;
+    if (s === "/") {
+      acc = i === 0 ? "/" + p : acc.replace(/\/$/, "") + "/" + p;
+    } else {
+      acc = i === 0 ? p + "\\" : acc.replace(/\\$/, "") + "\\" + p;
+    }
+    return `<button data-path="${esc(acc)}">${esc(p)}</button>`;
   });
-  $("#crumbs").innerHTML = out.join('<span class="sep">\\</span>');
+  $("#crumbs").innerHTML = out.join(`<span class="sep">${esc(s)}</span>`);
 }
 
 function renderLedger() {
@@ -620,7 +655,7 @@ function renderLedger() {
   }
   $("#rows").innerHTML = list.map((it, i) => {
     const cls = ["r", i === S.sel && "sel", isKept(it) && "kept", isPending(it) && "pending binned", it.protected && "locked", it.pending && "weighing"].filter(Boolean).join(" ");
-    const rel = S.mode === "topFiles" ? `<div class="p">${esc(it.path.slice(r.root.length).replace(/^\\/, ""))}</div>` : "";
+    const rel = S.mode === "topFiles" ? `<div class="p">${esc(it.path.slice(r.root.length).replace(/^[\\/]/, ""))}</div>` : "";
     return `<li class="${cls}" data-i="${i}" data-kept="${esc(t("keptTag"))}">
       <span class="n">${i + 1}</span>
       <span class="nm">${it.isDir ? `<span class="dir">${esc(t("dirTag"))}</span>` : ""}${esc(it.name)}</span>
@@ -888,11 +923,13 @@ function openDir() {
 
 function up() {
   if (!S.result) return;
-  const root = S.result.root.replace(/\\$/, "");
-  const i = root.lastIndexOf("\\");
+  const s = sep();
+  const root = S.result.root.replace(/[\\/]+$/, "");
+  const i = root.lastIndexOf(s);
   if (i < 0) return;
   let parent = root.slice(0, i);
-  if (!parent.includes("\\")) parent += "\\";
+  if (s === "\\" && !parent.includes("\\")) parent += "\\";
+  if (s === "/") parent = parent || "/";
   if (key(parent) !== key(S.result.root)) scan(parent);
 }
 
@@ -973,7 +1010,7 @@ $("#homeBtn").onclick = () => {
   loadInfo();
 };
 $("#emptyBin").onclick = async () => {
-  toast(esc(t("toastConfirmBin")), { ms: 5000 });
+  if (!S.platform || S.platform === "windows") toast(esc(t("toastConfirmBin")), { ms: 5000 });
   const res = await api("/api/empty-bin", {}).catch((x) => toast(esc(trServer(x.message)), { err: true }));
   if (res && res.bin) {
     renderBin(res.bin); renderDrives(res.drives);

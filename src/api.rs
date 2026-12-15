@@ -175,6 +175,7 @@ async fn api_info(State(_state): State<AppState>) -> Response {
             "spots": spots,
             "bin": bin,
             "home": home,
+            "platform": std::env::consts::OS,
         })
     })
     .await
