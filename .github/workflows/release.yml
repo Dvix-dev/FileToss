@@ -70,11 +70,12 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           tag="${GITHUB_REF_NAME}"
           chmod +x assets/FileToss-linux-x86_64 assets/FileToss-macos-x86_64 assets/FileToss-macos-arm64
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" assets/* --clobber
+            gh release upload "$tag" assets/* --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$tag" assets/* --title "FileToss $tag" --generate-notes
+            gh release create "$tag" assets/* --title "FileToss $tag" --generate-notes --repo "$GITHUB_REPOSITORY"
           fi
