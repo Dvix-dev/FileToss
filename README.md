@@ -12,12 +12,12 @@
 <p align="center">
   <a href="#inicio-rápido-para-todos"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-15130f?style=for-the-badge&logo=windows11&logoColor=ece6da" alt="Windows 10 u 11"></a>
   <a href="#cómo-funciona-por-dentro"><img src="https://img.shields.io/badge/Rust-nativo-d63a1a?style=for-the-badge&logo=rust&logoColor=ffffff" alt="Rust nativo"></a>
-  <a href="#cómo-funciona-por-dentro"><img src="https://img.shields.io/badge/Tamaño-1.63%20MB-2c6a3a?style=for-the-badge" alt="Ejecutable de 1.63 MB"></a>
+  <a href="#cómo-funciona-por-dentro"><img src="https://img.shields.io/badge/Tamaño-1.49%20MB-2c6a3a?style=for-the-badge" alt="Ejecutable de 1.49 MB"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-MIT-15130f?style=for-the-badge" alt="Licencia MIT"></a>
 </p>
 
 <p align="center">
-  <em>Sin instalación. Sin conexión a internet. Todo se queda en tu PC.</em>
+  <em>Gratis y sin límites. Sin instalación ni conexión a internet.</em>
 </p>
 
 ---
@@ -102,7 +102,8 @@ En la parte superior también ves:
 
 - El **estado y tamaño de la Papelera**.
 - El espacio libre de cada **unidad**.
-- Los **borrados gratuitos** que te quedan hoy: la versión gratuita permite gestionar **1 GB por día**. El límite se reinicia al día siguiente.
+
+FileToss es **gratis y sin límites**: puedes tirar todo lo que quieras, sin cuenta ni licencia.
 
 ### 5. Si conectas un teléfono Android
 
@@ -129,7 +130,7 @@ Cierra la ventana negra de consola o pulsa `Ctrl+C` en ella. También puedes cer
 - **Detección de archivos en la nube** (OneDrive y similares) para no confundir espacio real con espacio disponible solo en internet.
 - **Teléfonos Android por USB** con escaneo progresivo y carpetas ocultas incluidas.
 - **Funciona sin conexión**: no hay peticiones externas, ni CDN, ni telemetría.
-- **Ejecutable único y ligero**: un solo `.exe` de **1.63 MB** con la interfaz, el icono y las fuentes incluidas.
+- **Ejecutable único y ligero**: un solo `.exe` de **1.49 MB** con la interfaz, el icono y las fuentes incluidas.
 
 ---
 
@@ -171,9 +172,8 @@ Pruebas con la caché en caliente en Windows 10/11, mediana de 3 ejecuciones:
 - **Código nativo de Windows:** Papelera de reciclaje con `SHFileOperationW`, medidor de Papelera con `SHQueryRecycleBinW`, unidades con `GetDiskFreeSpaceExW`, abrir archivos con `ShellExecuteW`, fecha local con `GetLocalTime` y acceso a teléfonos con la API **Windows Portable Devices (WPD/MTP)**.
 - **Servidor local:** **Tokio** (2 hilos de trabajo) + **Axum**. Los archivos grandes se transmiten en streaming con control de flujo, no se copian enteros a memoria, y se admite `Range` para audio, video y PDF.
 - **Dependencias ligeras:** el lector de ZIP/ZIP64 es propio, la tabla de tipos MIME es fija, los recursos web se incrustan con `include_bytes!` y las fuentes son solo latinas.
-- **Ejecutable pequeño:** `lto = "fat"`, una unidad de compilación, `panic = "abort"`, `strip = true` y Ed25519 sin tablas precalculadas. Resultado: **1,63 MB**.
-- **Reglas del producto:** 1 GB de borrado gratis al día, licencias offline Ed25519 con claves `FILETOSS-…`, estado en `%LOCALAPPDATA%\FileToss\state.json`, protección de rutas del sistema, detección de archivos en la nube y borrado a la Papelera.
-- **Persistencia segura:** el estado y la licencia se escriben con archivo temporal + renombrado y reintentos; si el JSON está dañado, se vuelve a valores por defecto.
+- **Ejecutable pequeño:** `lto = "fat"`, una unidad de compilación, `panic = "abort"` y `strip = true`. Resultado: **1,49 MB**.
+- **Reglas del producto:** borrado gratuito e ilimitado, sin cuentas ni licencias, protección de rutas del sistema, detección de archivos en la nube y borrado a la Papelera.
 
 ### Privacidad y seguridad
 
@@ -181,7 +181,7 @@ Pruebas con la caché en caliente en Windows 10/11, mediana de 3 ejecuciones:
 - Rechaza cabeceras `Host` extranjeras, peticiones de otros sitios y escrituras sin la cabecera `X-FileToss: 1`.
 - Límite de cuerpo de 64 KiB, cabeceras `nosniff` y `no-referrer`.
 - Los nombres y contenidos de tus archivos nunca salen del equipo; la aplicación no hace peticiones a internet.
-- Las licencias se verifican sin conexión con `ed25519-dalek` y `verify_strict`. La clave privada de firma no se incluye en el repositorio.
+- No hay cuentas, licencias ni telemetría.
 
 ---
 
@@ -190,7 +190,7 @@ Pruebas con la caché en caliente en Windows 10/11, mediana de 3 ejecuciones:
 ```text
 FileToss/
 ├─ dist/
-│  └─ FileToss.exe         Ejecutable listo para usar (1,63 MB)
+│  └─ FileToss.exe         Ejecutable listo para usar (1,49 MB)
 ├─ assets/
 │  └─ icon.png             Icono de la aplicación
 ├─ static/                 Interfaz web incrustada en el ejecutable
@@ -207,8 +207,6 @@ FileToss/
 │  ├─ shell.rs             Papelera, unidades, Explorador y abrir archivos
 │  ├─ peek.rs              Vistas previas, ZIP/ZIP64 y texto
 │  ├─ mime.rs              Tabla fija de tipos MIME
-│  ├─ license.rs           Verificación offline Ed25519
-│  ├─ state.rs             Límite diario y licencia en state.json
 │  ├─ safety.rs            Rutas protegidas y reglas de Android
 │  ├─ model.rs             Modelos JSON y top-500
 │  ├─ static_files.rs      Recursos web embebidos
@@ -250,7 +248,6 @@ Si no tienes `rc.exe` disponible, la compilación sigue funcionando y solo omite
 | Variable | Uso | Valor por defecto |
 | --- | --- | --- |
 | `FILETOSS_PORT` | Puerto local de la interfaz | `8765` |
-| `FILETOSS_STATE` | Ruta del archivo de estado y licencia | `%LOCALAPPDATA%\FileToss\state.json` |
 | `--no-browser` | Arranca sin abrir el navegador | desactivado |
 
 Ejemplo para usar otro puerto:
@@ -266,7 +263,7 @@ dist\FileToss.exe --no-browser
 cargo test
 ```
 
-Incluye **16 pruebas unitarias** (firmas de licencia, cambio de día del límite, rangos HTTP, seguridad de rutas, escáner y lector ZIP/ZIP64). Además, una ejecución automatizada en Chrome comprueba la interfaz en inglés y español, el escaneo real, la vista de resultados y el diálogo de licencia.
+Incluye **11 pruebas unitarias** (rangos HTTP, seguridad de rutas, escáner y lector ZIP/ZIP64). Además, una ejecución automatizada en Chrome comprueba la interfaz en inglés y español, el escaneo real y la vista de resultados.
 
 ---
 
@@ -274,9 +271,9 @@ Incluye **16 pruebas unitarias** (firmas de licencia, cambio de día del límite
 
 La interfaz incluida usa estos endpoints y campos JSON:
 
-`GET /api/info`, `GET /api/phones`, `GET /api/scan/status`, `GET /api/peek?path=...`, `GET /api/file?path=...` (con `Range`), `POST /api/scan`, `POST /api/scan/cancel`, `POST /api/license`, `POST /api/trash`, `POST /api/reveal`, `POST /api/open`, `POST /api/empty-bin`.
+`GET /api/info`, `GET /api/phones`, `GET /api/scan/status`, `GET /api/peek?path=...`, `GET /api/file?path=...` (con `Range`), `POST /api/scan`, `POST /api/scan/cancel`, `POST /api/trash`, `POST /api/reveal`, `POST /api/open`, `POST /api/empty-bin`.
 
-Todos los `POST` requieren la cabecera `X-FileToss: 1`. El límite gratuito es de 1 GB al día y las claves de licencia tienen el formato `FILETOSS-…`.
+Todos los `POST` requieren la cabecera `X-FileToss: 1`. No hay límite diario ni licencias: borrar es gratis e ilimitado.
 
 ---
 
@@ -288,9 +285,9 @@ Todos los `POST` requieren la cabecera `X-FileToss: 1`. El límite gratuito es d
 
 **Un archivo no se deja borrar.** Puede estar abierto en otro programa o estar protegido por el sistema. Cierra el programa que lo usa e inténtalo de nuevo.
 
-**¿Dónde está mi límite diario?** En `%LOCALAPPDATA%\FileToss\state.json`. Se reinicia automáticamente cada día. La versión gratuita permite 1 GB al día; puedes desbloquear borrados ilimitados con una clave de licencia válida desde el botón **Activar** (`Unlock`).
+**¿Hay límite de borrado?** No. FileToss es gratis y puedes borrar todo lo que quieras, sin cuenta ni licencia.
 
-**¿Puedo usarlo sin internet?** Sí. FileToss no necesita conexión para analizar, previsualizar, borrar ni verificar su licencia.
+**¿Puedo usarlo sin internet?** Sí. FileToss no necesita conexión para analizar, previsualizar ni borrar.
 
 ---
 

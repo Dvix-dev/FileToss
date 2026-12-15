@@ -24,18 +24,15 @@ use crate::phone::{self, PhoneCache, PhoneScanJob};
 use crate::scan::LocalScanJob;
 use crate::shell;
 use crate::safety;
-use crate::state::{LicenseInfo, StateStore};
 use crate::static_files;
-use crate::util::{absolute_clean, state_file};
+use crate::util::absolute_clean;
 use crate::peek;
 
-const PAYWALL_MSG: &str = "Today's free 1 GB is used up. It resets tomorrow.";
 const MAX_BODY: usize = 64 * 1024;
 
 #[derive(Clone)]
 pub struct AppState {
     scan: Arc<Mutex<Option<Arc<dyn ScanJob>>>>,
-    license: Arc<StateStore>,
     phones: Arc<Mutex<PhoneCache>>,
 }
 
@@ -43,7 +40,6 @@ impl AppState {
     pub fn new() -> Self {
         Self {
             scan: Arc::new(Mutex::new(None)),
-            license: Arc::new(StateStore::new(state_file())),
             phones: Arc::new(Mutex::new(PhoneCache::default())),
         }
     }
@@ -58,7 +54,6 @@ pub fn router(state: AppState) -> Router {
         .route("/api/file", get(api_file))
         .route("/api/scan", post(api_scan))
         .route("/api/scan/cancel", post(api_scan_cancel))
-        .route("/api/license", post(api_license))
         .route("/api/trash", post(api_trash))
         .route("/api/reveal", post(api_reveal))
         .route("/api/open", post(api_open))
@@ -162,35 +157,24 @@ struct PathReq {
 }
 
 #[derive(Deserialize)]
-struct KeyReq {
-    #[serde(default)]
-    key: Option<String>,
-}
-
-#[derive(Deserialize)]
 struct TrashReq {
     #[serde(default)]
     path: String,
-    #[serde(default)]
-    size: i64,
 }
 
 // ---------------------------------------------------------------- GET handlers
 
-async fn api_info(State(state): State<AppState>) -> Response {
-    let store = state.license.clone();
+async fn api_info(State(_state): State<AppState>) -> Response {
     match tokio::task::spawn_blocking(move || {
         let drives = shell::drives();
         let spots = shell::quick_spots();
         let bin = shell::recycle_bin_info();
         let home = shell::home_string();
-        let license = store.info();
         json!({
             "drives": drives,
             "spots": spots,
             "bin": bin,
             "home": home,
-            "license": license,
         })
     })
     .await
@@ -527,51 +511,15 @@ async fn api_scan_cancel(State(state): State<AppState>) -> Response {
     Json(json!({"ok": true})).into_response()
 }
 
-async fn api_license(State(state): State<AppState>, body: axum::body::Bytes) -> Response {
-    let req: KeyReq = match parse_body(&body) {
-        Ok(r) => r,
-        Err(e) => return json_err(StatusCode::BAD_REQUEST, e),
-    };
-    let key = req.key.unwrap_or_default();
-    match state.license.set_license(&key) {
-        Ok(info) => Json(json!({"ok": true, "license": info})).into_response(),
-        Err(msg) => {
-            let status = if msg.starts_with("That key") {
-                StatusCode::BAD_REQUEST
-            } else {
-                StatusCode::INTERNAL_SERVER_ERROR
-            };
-            json_err(status, msg)
-        }
-    }
-}
-
-fn paywall_response(info: LicenseInfo) -> Response {
-    (
-        StatusCode::PAYMENT_REQUIRED,
-        Json(json!({
-            "error": PAYWALL_MSG,
-            "paywall": true,
-            "license": info,
-        })),
-    )
-        .into_response()
-}
-
 async fn api_trash(State(state): State<AppState>, body: axum::body::Bytes) -> Response {
     let req: TrashReq = match parse_body(&body) {
         Ok(r) => r,
         Err(e) => return json_err(StatusCode::BAD_REQUEST, e),
     };
-    let size = req.size.max(0) as u64;
-    if !state.license.allowed_to_delete(size) {
-        return paywall_response(state.license.info());
-    }
     let path = req.path;
 
     if safety::is_phone_path(&path) {
         let Some(reason) = phone::protection_reason(&path) else {
-            let store = state.license.clone();
             let cache = state.phones.clone();
             let scan = state.scan.clone();
             let p = path.clone();
@@ -595,9 +543,6 @@ async fn api_trash(State(state): State<AppState>, body: axum::body::Bytes) -> Re
                         job.forget(&p);
                     }
                 }
-                let license = store
-                    .count_freed(size)
-                    .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
                 let bin = shell::recycle_bin_info();
                 let drives = shell::drives();
                 let phones = phone::list_phones(&cache, Duration::ZERO);
@@ -606,7 +551,6 @@ async fn api_trash(State(state): State<AppState>, body: axum::body::Bytes) -> Re
                     "bin": bin,
                     "drives": drives,
                     "phones": phones,
-                    "license": license,
                 }))
             })
             .await;
@@ -631,20 +575,17 @@ async fn api_trash(State(state): State<AppState>, body: axum::body::Bytes) -> Re
         return json_err(StatusCode::NOT_FOUND, "Already gone.");
     }
 
-    let store = state.license.clone();
     let outcome = tokio::task::spawn_blocking(move || -> Result<Value, String> {
         let mut last_error = String::new();
         for attempt in 0..3 {
             match shell::send_to_recycle_bin(&abs) {
                 Ok(()) => {
-                    let license = store.count_freed(size)?;
                     let bin = shell::recycle_bin_info();
                     let drives = shell::drives();
                     return Ok(json!({
                         "ok": true,
                         "bin": bin,
                         "drives": drives,
-                        "license": license,
                     }));
                 }
                 Err(e) => {
@@ -777,11 +718,5 @@ mod tests {
         assert_eq!(full(0, None), (200, None, 0, 0));
         assert_eq!(full(100, Some("bytes=5-2")).0, 416);
         assert_eq!(full(100, Some("units=0-5")), (200, None, 0, 100));
-    }
-
-    #[test]
-    fn paywall_constants() {
-        assert_eq!(crate::model::FREE_BYTES, 1024 * 1024 * 1024);
-        assert_eq!(PAYWALL_MSG, "Today's free 1 GB is used up. It resets tomorrow.");
     }
 }

@@ -1,5 +1,4 @@
 mod api;
-mod license;
 mod mime;
 mod model;
 mod peek;
@@ -7,7 +6,6 @@ mod phone;
 mod safety;
 mod scan;
 mod shell;
-mod state;
 mod static_files;
 mod util;
 

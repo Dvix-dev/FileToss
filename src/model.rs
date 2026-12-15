@@ -6,7 +6,6 @@ use std::sync::Mutex;
 
 use serde::Serialize;
 
-pub const FREE_BYTES: u64 = 1024 * 1024 * 1024;
 pub const TOP_FILES: usize = 500;
 
 fn ext_of(name: &str) -> String {

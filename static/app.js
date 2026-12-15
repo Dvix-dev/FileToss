@@ -15,9 +15,6 @@ const I18N = {
     binLabel: "Recycle Bin",
     emptyBin: "Empty bin",
     emptyBinTitle: "Space is only freed once the Recycle Bin is emptied",
-    freeDeletes: "Free deletes",
-    freeToday: "Free today",
-    unlockShort: "Unlock",
     heroTitle: "Find what<br>fills your <em>PC</em>",
     heroLede: "Pick a place and FileToss finds what's filling it, biggest space-wasters first. Toss left to bin, right to keep. Everything goes to the Recycle Bin, so nothing goes by accident.",
     weighBtn: "Weigh it",
@@ -41,26 +38,6 @@ const I18N = {
     hintExplorer: "<kbd>E</kbd> show in Explorer",
     hintOpenFile: "<kbd>O</kbd> open file",
     hintSwitchList: "<kbd>Tab</kbd> switch list",
-    paywallKickerDefault: "Today's free 1 GB is used up",
-    paywallTitleDefault: "Unlock unlimited deletes",
-    pwItem1: "1 GB of free deletes every day",
-    pwItem2: "Unlimited deletes on this PC and on phones over USB",
-    pwItem3: "Offline license: no account and no internet needed",
-    pwKeyLabel: "Have a license key? Paste it here",
-    pwUnlock: "Unlock",
-    pwCloseHtml: "Not now <kbd>Esc</kbd>",
-    unlimited: "Unlimited",
-    unlocked: "Unlocked",
-    unlimitedDeletes: "Unlimited deletes",
-    keyForEmail: "Key for {email}. Paste a different key to replace it.",
-    replaceKey: "Paste a different key to replace it.",
-    overFree: "Over today's free 1 GB",
-    freeLeftToday: "{left} of free deletes left today",
-    freeFor: "Free up {size}",
-    deleteUnlimitedFor: "Unlock unlimited deletes",
-    paywallItemWhy: "<b>{name}</b> is {size}. You've used {used} of today's free 1 GB. It resets tomorrow, or unlock it now.",
-    paywallGenericWhy: "Reviewing files is free. Deleting is free up to 1 GB a day, and you've used {used} today.",
-    toastUnlocked: "Unlocked. Deletes are unlimited now.",
     driveFree: "{size} free",
     driveUsedPct: "{pct}% used",
     phoneLooking: "Looking for connected phones…",
@@ -138,9 +115,6 @@ const I18N = {
     binLabel: "Papelera",
     emptyBin: "Vaciar papelera",
     emptyBinTitle: "El espacio solo se libera al vaciar la Papelera",
-    freeDeletes: "Borrados gratis",
-    freeToday: "Gratis hoy",
-    unlockShort: "Activar",
     heroTitle: "Encuentra<br>lo que llena tu <em>PC</em>",
     heroLede: "Elige un lugar y FileToss te enseña qué lo está llenando, empezando por lo que más ocupa. Desliza a la izquierda para tirar y a la derecha para conservar. Todo va a la Papelera, así que nada se borra por accidente.",
     weighBtn: "Pésalo",
@@ -164,26 +138,6 @@ const I18N = {
     hintExplorer: "<kbd>E</kbd> ver en el Explorador",
     hintOpenFile: "<kbd>O</kbd> abrir archivo",
     hintSwitchList: "<kbd>Tab</kbd> cambiar lista",
-    paywallKickerDefault: "Ya has usado el 1 GB gratis de hoy",
-    paywallTitleDefault: "Desbloquea los borrados ilimitados",
-    pwItem1: "1 GB de borrados gratis cada día",
-    pwItem2: "Borrados ilimitados en este PC y en teléfonos por USB",
-    pwItem3: "Licencia sin conexión: no necesita cuenta ni internet",
-    pwKeyLabel: "¿Tienes una clave de licencia? Pégala aquí",
-    pwUnlock: "Desbloquear",
-    pwCloseHtml: "Ahora no <kbd>Esc</kbd>",
-    unlimited: "Ilimitado",
-    unlocked: "Desbloqueado",
-    unlimitedDeletes: "Borrados ilimitados",
-    keyForEmail: "Clave para {email}. Pega otra clave para cambiarla.",
-    replaceKey: "Pega otra clave para cambiarla.",
-    overFree: "Supera el 1 GB gratis de hoy",
-    freeLeftToday: "Te quedan {left} de borrado gratis hoy",
-    freeFor: "Libera {size}",
-    deleteUnlimitedFor: "Desbloquea los borrados ilimitados",
-    paywallItemWhy: "<b>{name}</b> pesa {size}. Has usado {used} del 1 GB gratis de hoy. Se reinicia mañana o desbloquéalo ahora.",
-    paywallGenericWhy: "Revisar archivos es gratis. Borrar es gratis hasta 1 GB al día y hoy has usado {used}.",
-    toastUnlocked: "Desbloqueado. Ya puedes borrar sin límites.",
     driveFree: "{size} libres",
     driveUsedPct: "{pct}% usado",
     phoneLooking: "Buscando teléfonos conectados…",
@@ -313,7 +267,6 @@ const SERVER_ES = {
   "That's the whole phone or a whole storage - open it and delete things inside.": "Ese es todo el teléfono o todo un almacenamiento: ábrelo y borra cosas de dentro.",
   "The Android system folder holds every app's data. Open it to look, but it can't be deleted whole.": "La carpeta Android del sistema guarda los datos de todas las apps. Ábrela para mirar, pero no se puede borrar entera.",
   "App data: deleting can reset or break that app (game downloads in 'obb' will re-download).": "Datos de app: borrar puede reiniciar o romper esa app (las descargas de juegos en 'obb' se volverán a descargar).",
-  "That key isn't valid. Paste the whole line, starting with FILETOSS-.": "Esa clave no es válida. Pega la línea completa, empezando por FILETOSS-.",
   "That folder doesn't exist.": "Esa carpeta no existe.",
   "not found": "No encontrado.",
   "Invalid JSON body.": "Cuerpo JSON no válido.",
@@ -326,7 +279,6 @@ const SERVER_ES = {
   "Not a zip archive (no end record).": "No es un archivo ZIP (falta el registro final).",
   "Invalid ZIP central directory.": "Directorio central ZIP no válido.",
   "Invalid ZIP central directory entry.": "Entrada del directorio central ZIP no válida.",
-  "Today's free 1 GB is used up. It resets tomorrow.": "Ya has usado el 1 GB gratis de hoy. Se reinicia mañana.",
   "Cancelled - item was not removed.": "Cancelado: el elemento no se eliminó.",
 };
 
@@ -340,9 +292,6 @@ function trServer(msg) {
   }
   if ((m = s.match(/^Windows couldn't open it \(code (\d+)\)\.$/))) {
     return `Windows no pudo abrirlo (código ${m[1]}).`;
-  }
-  if ((m = s.match(/^Couldn't save your key: ([\s\S]*)$/))) {
-    return `No se pudo guardar tu clave: ${m[1]}`;
   }
   if ((m = s.match(/^Phone '(.+)' isn't connected \(unlock it and pick File Transfer\)\.$/))) {
     return `El teléfono '${m[1]}' no está conectado (desbloquéalo y elige Transferencia de archivos).`;
@@ -401,7 +350,6 @@ const S = {
   info: null,
   bin: null,
   phones: null,
-  pwItem: null,
 };
 
 const isPhonePath = (p) => p.toLowerCase().startsWith("mtp:");
@@ -429,67 +377,6 @@ async function api(path, body) {
   if (!res.ok) throw Object.assign(new Error(data.error || res.statusText), { data });
   return data;
 }
-
-/* ---------------- free allowance and paywall ---------------- */
-
-const pendingBytes = () => [...S.pending.values()].reduce((n, p) => n + p.item.size, 0);
-const freeLeft = () => S.lic ? Math.max(0, S.lic.allowance - S.lic.freed - pendingBytes()) : Infinity;
-const paywalled = (it) => S.lic && !S.lic.licensed && it.size > freeLeft();
-
-function renderPlan() {
-  const box = $("#planBox");
-  if (!S.lic) return;
-  box.classList.toggle("paid", S.lic.licensed);
-  box.classList.toggle("low", !S.lic.licensed && freeLeft() < 100 * 1024 ** 2);
-  $("#planLabel").textContent = S.lic.licensed ? "FileToss" : t("freeToday");
-  $("#planValue").textContent = S.lic.licensed ? t("unlimited") : fmt(freeLeft());
-}
-
-function showPaywall(it) {
-  S.pwItem = it || null;
-  const m = $("#paywall");
-  const paid = S.lic && S.lic.licensed;
-  m.classList.toggle("paid", paid);
-  $("#keyErr").textContent = "";
-  if (paid) {
-    $("#pwKicker").textContent = t("unlocked");
-    $("#pwTitle").textContent = t("unlimitedDeletes");
-    $("#pwWhy").textContent = S.lic.email ? t("keyForEmail", { email: S.lic.email }) : t("replaceKey");
-  } else {
-    const used = S.lic ? S.lic.freed + pendingBytes() : 0;
-    $("#pwKicker").textContent = it ? t("overFree") : t("freeLeftToday", { left: fmt(freeLeft()) });
-    $("#pwTitle").textContent = it ? t("freeFor", { size: fmt(it.size) }) : t("deleteUnlimitedFor");
-    $("#pwWhy").innerHTML = it
-      ? t("paywallItemWhy", { name: esc(it.name), size: fmt(it.size), used: fmt(used) })
-      : t("paywallGenericWhy", { used: fmt(used) });
-  }
-  m.classList.remove("hidden");
-  pauseMedia();
-  setTimeout(() => $("#keyInput").focus(), 30);
-}
-
-function hidePaywall() {
-  $("#paywall").classList.add("hidden");
-}
-
-$("#keyForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const k = $("#keyInput").value.trim();
-  if (!k) return;
-  try {
-    const res = await api("/api/license", { key: k });
-    S.lic = res.license;
-    renderPlan();
-    hidePaywall();
-    $("#keyInput").value = "";
-    toast(t("toastUnlocked"));
-  } catch (x) {
-    $("#keyErr").textContent = trServer(x.message);
-  }
-});
-$("#pwClose").onclick = hidePaywall;
-$("#unlockBtn").onclick = () => showPaywall(null);
-$("#paywall").addEventListener("click", (e) => { if (e.target.id === "paywall") hidePaywall(); });
 
 function toast(msg, { err = false, ms = 3200, timer = 0 } = {}) {
   const el = document.createElement("div");
@@ -566,8 +453,6 @@ async function loadInfo() {
   S.info = info;
   renderDrives(info.drives);
   renderBin(info.bin);
-  S.lic = info.license;
-  renderPlan();
   renderStartInfo();
   loadPhones();
 }
@@ -580,13 +465,11 @@ function applyLanguage(lang) {
   if (S.info) renderStartInfo();
   if (S.drives) renderDrives(S.drives, S.phones);
   if (S.bin) renderBin(S.bin);
-  if (S.lic) renderPlan();
   if (S.phones) renderPhones(S.phones);
   if (!$("#work").classList.contains("hidden") && S.result) render();
   if (!$("#scanning").classList.contains("hidden") && S.scanStatus) {
     $("#scanFiles").textContent = t("scanFilesLive", { files: num(S.scanStatus.files), secs: S.scanStatus.elapsed.toFixed(1) });
   }
-  if (!$("#paywall").classList.contains("hidden")) showPaywall(S.pwItem);
 }
 
 /* ---------------- scanning ---------------- */
@@ -885,7 +768,6 @@ function binCurrent() {
     else if (it.pending) toast(esc(t("toastStillWeighing")));
     return;
   }
-  if (paywalled(it)) return showPaywall(it);
   const k = key(it.path);
   const wasKept = S.kept.delete(k);
   if (wasKept) persistKept();
@@ -897,14 +779,13 @@ function binCurrent() {
   flyOut("left");
   advanceAfter(it, S.sel);
   render();
-  renderPlan();
 }
 
 async function commitBin(k) {
   const p = S.pending.get(k);
   if (!p) return;
   try {
-    const res = await api("/api/trash", { path: p.item.path, size: p.item.size });
+    const res = await api("/api/trash", { path: p.item.path });
     S.pending.delete(k);
     S.freed[isPhonePath(p.item.path) ? "phone" : "pc"] += p.item.size;
     if (!isPhonePath(p.item.path)) {
@@ -914,7 +795,6 @@ async function commitBin(k) {
         toast(t("toastBinHint"), { ms: 9000 });
       }
     }
-    if (res.license) { S.lic = res.license; renderPlan(); }
     renderBin(res.bin);
     renderDrives(res.drives, res.phones);
     const cur = current();
@@ -926,13 +806,6 @@ async function commitBin(k) {
     renderCrumbs();
   } catch (e) {
     S.pending.delete(k);
-    if (e.data && e.data.paywall) {
-      S.lic = e.data.license;
-      renderPlan();
-      if (p.wasKept) { S.kept.add(k); persistKept(); }
-      if (S.result) render();
-      return showPaywall(p.item);
-    }
     toast(t("toastCant", {
       action: t(isPhonePath(p.item.path) ? "actionDelete" : "actionBin"),
       name: esc(p.item.name),
@@ -998,7 +871,6 @@ function undo() {
   if (idx >= 0) S.sel = idx;
   toast(esc(t("toastBack", { name: a.item.name })), { ms: 1600 });
   render();
-  renderPlan();
 }
 
 function move(d) {
@@ -1033,7 +905,6 @@ function toggleMedia() {
 /* ---------------- wiring ---------------- */
 
 document.addEventListener("keydown", (e) => {
-  if (!$("#paywall").classList.contains("hidden")) { if (e.key === "Escape") hidePaywall(); return; }
   if (e.target.matches("input, textarea")) return;
   if (e.ctrlKey && e.key.toLowerCase() !== "z") return;
   const scanning = !$("#scanning").classList.contains("hidden");

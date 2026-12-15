@@ -16,20 +16,6 @@ pub fn home_dir() -> PathBuf {
     PathBuf::from("C:\\Users")
 }
 
-pub fn local_app_data() -> PathBuf {
-    env::var_os("LOCALAPPDATA")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .unwrap_or_else(|| home_dir().join("AppData").join("Local"))
-}
-
-pub fn state_file() -> PathBuf {
-    if let Some(v) = env::var_os("FILETOSS_STATE").filter(|v| !v.is_empty()) {
-        return PathBuf::from(v);
-    }
-    local_app_data().join("FileToss").join("state.json")
-}
-
 pub fn temp_dir() -> PathBuf {
     env::var_os("TEMP")
         .or_else(|| env::var_os("TMP"))

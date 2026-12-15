@@ -1,14 +1,12 @@
 [package]
 name = "filetoss"
-version = "0.3.1"
+version = "0.3.2"
 edition = "2021"
 description = "FileToss: find what fills your PC, then toss files to the Recycle Bin or keep them."
 license = "MIT"
 
 [dependencies]
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
-base64 = "0.22"
-ed25519-dalek = { version = "2.2", default-features = false, features = ["std"] }
 rayon = "1.10"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

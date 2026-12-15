@@ -23,13 +23,6 @@
     </div>
     <button class="ghost" id="emptyBin" data-i18n="emptyBin" data-i18n-title="emptyBinTitle" title="Space is only freed once the Recycle Bin is emptied">Empty bin</button>
   </div>
-  <div class="plan" id="planBox">
-    <div class="bin-text">
-      <div class="label" id="planLabel" data-i18n="freeDeletes">Free deletes</div>
-      <div class="value" id="planValue">—</div>
-    </div>
-    <button class="ghost" id="unlockBtn" data-i18n="unlockShort">Unlock</button>
-  </div>
 </header>
 
 <!-- START -->
@@ -103,28 +96,6 @@
     </div>
   </section>
 </main>
-
-<div class="modal hidden" id="paywall" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
-  <div class="sheet">
-    <div class="pw-kicker" id="pwKicker" data-i18n="paywallKickerDefault">Today's free 1 GB is used up</div>
-    <h2 id="pwTitle" data-i18n="paywallTitleDefault">Unlock unlimited deletes</h2>
-    <p class="pw-why" id="pwWhy"></p>
-    <ul class="pw-list">
-      <li data-i18n="pwItem1">1 GB of free deletes every day</li>
-      <li data-i18n="pwItem2">Unlimited deletes on this PC and on phones over USB</li>
-      <li data-i18n="pwItem3">Offline license: no account and no internet needed</li>
-    </ul>
-    <form class="pw-key" id="keyForm">
-      <label for="keyInput" data-i18n="pwKeyLabel">Have a license key? Paste it here</label>
-      <div class="pw-row">
-        <input id="keyInput" spellcheck="false" autocomplete="off" placeholder="FILETOSS-…">
-        <button type="submit" class="ghost" data-i18n="pwUnlock">Unlock</button>
-      </div>
-      <div class="pw-err" id="keyErr"></div>
-    </form>
-    <button class="pw-close" id="pwClose" type="button" data-i18n-html="pwCloseHtml">Not now <kbd>Esc</kbd></button>
-  </div>
-</div>
 
 <div class="toasts" id="toasts"></div>
 <script src="/app.js"></script>
