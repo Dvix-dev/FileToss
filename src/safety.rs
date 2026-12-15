@@ -154,7 +154,7 @@ pub fn protection_reason(path: &str) -> Option<String> {
         );
     }
 
-    let trees = [
+    let mut trees = vec![
         "/bin",
         "/boot",
         "/dev",
@@ -168,14 +168,22 @@ pub fn protection_reason(path: &str) -> Option<String> {
         "/sbin",
         "/sys",
         "/usr",
-        "/var",
         "/System",
         "/Library",
         "/Applications",
-        "/private",
         "/cores",
         "/opt",
     ];
+    #[cfg(target_os = "linux")]
+    trees.push("/var");
+    #[cfg(target_os = "macos")]
+    trees.extend([
+        "/private/etc",
+        "/private/var/db",
+        "/private/var/root",
+        "/var/db",
+        "/var/root",
+    ]);
     if trees.iter().any(|t| is_under_key(&key, t))
         || is_under_key(&key, &join_key(&home, "Library"))
     {
