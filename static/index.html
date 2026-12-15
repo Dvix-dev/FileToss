@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FileToss - Find what fills your PC</title>
+<link rel="icon" href="/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="mark" title="Back to start" data-i18n-title="homeTitle" id="homeBtn">FILETOSS<span>/</span></div>
+  <div class="drives" id="drives"></div>
+  <div class="lang" id="langBox" role="group" aria-label="Language / Idioma">
+    <button type="button" class="lang-btn" data-lang="en" title="English" aria-pressed="false">EN</button>
+    <button type="button" class="lang-btn" data-lang="es" title="Español" aria-pressed="false">ES</button>
+  </div>
+  <div class="bin" id="binBox">
+    <div class="bin-text">
+      <div class="label" data-i18n="binLabel">Recycle Bin</div>
+      <div class="value" id="binSize">—</div>
+    </div>
+    <button class="ghost" id="emptyBin" data-i18n="emptyBin" data-i18n-title="emptyBinTitle" title="Space is only freed once the Recycle Bin is emptied">Empty bin</button>
+  </div>
+  <div class="plan" id="planBox">
+    <div class="bin-text">
+      <div class="label" id="planLabel" data-i18n="freeDeletes">Free deletes</div>
+      <div class="value" id="planValue">—</div>
+    </div>
+    <button class="ghost" id="unlockBtn" data-i18n="unlockShort">Unlock</button>
+  </div>
+</header>
+
+<!-- START -->
+<main id="start" class="start">
+  <h1 data-i18n-html="heroTitle">Find what<br>fills your <em>PC</em></h1>
+  <p class="lede" data-i18n="heroLede">Pick a place and FileToss finds what's filling it, biggest space-wasters first. Toss left to bin, right to keep. Everything goes to the Recycle Bin, so nothing goes by accident.</p>
+  <form id="pathForm" class="pathform">
+    <input id="pathInput" spellcheck="false" autocomplete="off" placeholder="C:\Users\you\Downloads">
+    <button type="submit" class="solid" data-i18n="weighBtn">Weigh it</button>
+  </form>
+  <div class="spots-label" data-i18n="usualSpots">Usual suspects</div>
+  <div class="spots" id="spots"></div>
+  <div class="spots-label" data-i18n-html="wholeDrives">Whole drives <span class="dim">(slower)</span></div>
+  <div class="spots" id="driveSpots"></div>
+  <div id="phoneSection" class="phone-section hidden"></div>
+</main>
+
+<!-- SCANNING -->
+<div id="scanning" class="scanning hidden">
+  <div class="scan-inner">
+    <div class="scan-label" data-i18n="scanLabel">Weighing</div>
+    <div class="scan-root" id="scanRoot"></div>
+    <div class="scan-bytes" id="scanBytes">0 B</div>
+    <div class="scan-files" id="scanFiles" data-i18n="scanFilesZero">0 files</div>
+    <div class="scan-current" id="scanCurrent"></div>
+    <button class="ghost" id="cancelScan" data-i18n-html="cancelScanHtml">Cancel <kbd>Esc</kbd></button>
+  </div>
+</div>
+
+<!-- WORK -->
+<main id="work" class="work hidden">
+  <section class="ledger">
+    <div class="crumbs" id="crumbs"></div>
+    <div class="ledger-head">
+      <div>
+        <div class="total" id="total"></div>
+        <div class="sub" id="totalSub"></div>
+      </div>
+      <div class="modes" role="tablist">
+        <button data-mode="children" class="mode on" data-i18n="modeChildren">In this folder</button>
+        <button data-mode="topFiles" class="mode" data-i18n="modeTopFiles">Biggest files inside</button>
+      </div>
+    </div>
+    <div class="ledger-tools">
+      <label><input type="checkbox" id="showKept"> <span data-i18n="showKept">show kept</span></label>
+      <span class="dim" id="remaining"></span>
+    </div>
+    <ol class="rows" id="rows"></ol>
+  </section>
+
+  <section class="stage">
+    <div class="freed">
+      <span class="label" data-i18n="freedThisSession">Freed this session</span>
+      <span class="value" id="freed">0 B</span>
+    </div>
+    <div class="deck" id="deck"></div>
+    <div class="keys">
+      <button class="key bin-key" id="btnBin" data-i18n-html="binBtnHtml"><kbd>&larr;</kbd> Bin</button>
+      <button class="key" id="btnPrev" title="Previous" data-i18n-title="prevTitle"><kbd>&uarr;</kbd></button>
+      <button class="key" id="btnNext" title="Skip" data-i18n-title="nextTitle"><kbd>&darr;</kbd></button>
+      <button class="key keep-key" id="btnKeep" data-i18n-html="keepBtnHtml">Keep <kbd>&rarr;</kbd></button>
+    </div>
+    <div class="minor-keys">
+      <span data-i18n-html="hintOpenFolder"><kbd>Enter</kbd> open folder</span>
+      <span data-i18n-html="hintUp"><kbd>Backspace</kbd> up a level</span>
+      <span data-i18n-html="hintUndo"><kbd>Z</kbd> undo</span>
+      <span data-i18n-html="hintPlay"><kbd>Space</kbd> play/pause</span>
+      <span data-i18n-html="hintExplorer"><kbd>E</kbd> show in Explorer</span>
+      <span data-i18n-html="hintOpenFile"><kbd>O</kbd> open file</span>
+      <span data-i18n-html="hintSwitchList"><kbd>Tab</kbd> switch list</span>
+    </div>
+  </section>
+</main>
+
+<div class="modal hidden" id="paywall" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+  <div class="sheet">
+    <div class="pw-kicker" id="pwKicker" data-i18n="paywallKickerDefault">Today's free 1 GB is used up</div>
+    <h2 id="pwTitle" data-i18n="paywallTitleDefault">Unlock unlimited deletes</h2>
+    <p class="pw-why" id="pwWhy"></p>
+    <ul class="pw-list">
+      <li data-i18n="pwItem1">1 GB of free deletes every day</li>
+      <li data-i18n="pwItem2">Unlimited deletes on this PC and on phones over USB</li>
+      <li data-i18n="pwItem3">Offline license: no account and no internet needed</li>
+    </ul>
+    <form class="pw-key" id="keyForm">
+      <label for="keyInput" data-i18n="pwKeyLabel">Have a license key? Paste it here</label>
+      <div class="pw-row">
+        <input id="keyInput" spellcheck="false" autocomplete="off" placeholder="FILETOSS-…">
+        <button type="submit" class="ghost" data-i18n="pwUnlock">Unlock</button>
+      </div>
+      <div class="pw-err" id="keyErr"></div>
+    </form>
+    <button class="pw-close" id="pwClose" type="button" data-i18n-html="pwCloseHtml">Not now <kbd>Esc</kbd></button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<script src="/app.js"></script>
+</body>
+</html>
