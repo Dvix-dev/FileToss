@@ -141,7 +141,8 @@ Cierra la ventana negra de consola o pulsa `Ctrl+C` en ella. También puedes cer
 ## ✨ Qué puedes hacer con FileToss
 
 - **Escaneo rápido y paralelo** de carpetas, unidades completas y teléfonos.
-- **Interfaz en inglés y español**: selector **EN | ES** en la barra superior, detección automática del idioma del navegador y preferencia guardada.
+- **Ajustes con 9 temas**: botón **Ajustes** en la barra superior para elegir entre Papel, Medianoche, Terminal, Sakura, Bosque, Océano, Atardecer, Arcade y Mono. Cada tema tiene su propia paleta, tipografía y formas; la elección se guarda en el dispositivo.
+- **Interfaz en inglés y español**: selector **EN | ES** en la barra superior y en Ajustes, detección automática del idioma del navegador y preferencia guardada.
 - **Tamaño real de cada carpeta**, ordenado de mayor a menor, con contadores de archivos y bytes en directo.
 - **Vistas previas** de imágenes, videos con búsqueda de posición, audio, PDF, texto, contenido de archivos ZIP y miniaturas de carpetas.
 - **Borrado seguro al PC**: todo va a la Papelera del sistema con opción de deshacer.

@@ -108,6 +108,34 @@ const I18N = {
     nothingHere: "Nothing here.",
     dirTag: "[DIR]",
     phoneCrumbs: "(phone)",
+    settingsBtn: "Settings",
+    settingsTitle: "Settings",
+    backHome: "Back to start",
+    themeSection: "Theme",
+    themeLede: "Pick the look that fits you. Your choice is saved on this device.",
+    themeActive: "Active",
+    theme_paper: "Paper",
+    themeDesc_paper: "Warm paper and bold ink. The original FileToss look.",
+    theme_midnight: "Midnight",
+    themeDesc_midnight: "Deep dark mode with soft shapes and coral accents. Easy on the eyes at night.",
+    theme_terminal: "Terminal",
+    themeDesc_terminal: "Green phosphor on black. Made for developers and command-line fans.",
+    theme_sakura: "Sakura",
+    themeDesc_sakura: "Soft pinks and rounded corners. Gentle, warm and friendly.",
+    theme_forest: "Forest",
+    themeDesc_forest: "Earthy greens and serif titles. Calm and grounded.",
+    theme_ocean: "Ocean",
+    themeDesc_ocean: "Airy blues and clean shapes. Fresh, tidy and easy to read.",
+    theme_sunset: "Sunset",
+    themeDesc_sunset: "Warm dusk tones with a violet glow. For creative desks.",
+    theme_arcade: "Arcade",
+    themeDesc_arcade: "Neon pink and teal with retro shadows. Pure fun.",
+    theme_mono: "Mono",
+    themeDesc_mono: "Maximum contrast, black on white. Built for clarity.",
+    langSection: "Language",
+    langLede: "Language for the whole interface.",
+    aboutSection: "About",
+    aboutText: "Version {version} · {platform}. Free and with no limits: no account and no tracking.",
   },
   es: {
     docTitle: "FileToss - Encuentra lo que llena tu PC",
@@ -208,8 +236,96 @@ const I18N = {
     nothingHere: "No hay nada aquí.",
     dirTag: "[CARPETA]",
     phoneCrumbs: "(teléfono)",
+    settingsBtn: "Ajustes",
+    settingsTitle: "Ajustes",
+    backHome: "Volver al inicio",
+    themeSection: "Tema",
+    themeLede: "Elige el aspecto que más te guste. Tu elección se guarda en este dispositivo.",
+    themeActive: "Activo",
+    theme_paper: "Papel",
+    themeDesc_paper: "Papel cálido y tinta marcada. El aspecto original de FileToss.",
+    theme_midnight: "Medianoche",
+    themeDesc_midnight: "Modo oscuro profundo con formas suaves y acentos coral. Descansa la vista de noche.",
+    theme_terminal: "Terminal",
+    themeDesc_terminal: "Fósforo verde sobre negro. Pensado para desarrolladores y amantes de la terminal.",
+    theme_sakura: "Sakura",
+    themeDesc_sakura: "Rosas suaves y esquinas redondeadas. Amable, cálido y cercano.",
+    theme_forest: "Bosque",
+    themeDesc_forest: "Verdes tierra y títulos con serifa. Sereno y natural.",
+    theme_ocean: "Océano",
+    themeDesc_ocean: "Azules ligeros y formas limpias. Fresco, ordenado y fácil de leer.",
+    theme_sunset: "Atardecer",
+    themeDesc_sunset: "Tonos cálidos de atardecer con brillo violeta. Para escritorios creativos.",
+    theme_arcade: "Arcade",
+    themeDesc_arcade: "Rosa neón y turquesa con sombras retro. Diversión pura.",
+    theme_mono: "Mono",
+    themeDesc_mono: "Máximo contraste, negro sobre blanco. Hecho para la claridad.",
+    langSection: "Idioma",
+    langLede: "Idioma de toda la interfaz.",
+    aboutSection: "Acerca de",
+    aboutText: "Versión {version} · {platform}. Gratis y sin límites: sin cuenta y sin rastreo.",
   },
 };
+
+/* ---------------- themes ---------------- */
+
+const THEMES = [
+  { id: "paper", palette: { bg: "#ece6da", panel: "#e3dccd", card: "#f7f3eb", ink: "#15130f", accent: "#d63a1a", good: "#2c6a3a" } },
+  { id: "midnight", palette: { bg: "#0f1117", panel: "#161a23", card: "#1b2030", ink: "#e8ecf4", accent: "#ff6b57", good: "#4ade80" } },
+  { id: "terminal", palette: { bg: "#050a06", panel: "#08120b", card: "#06100a", ink: "#38f27f", accent: "#ff5f56", good: "#38f27f" } },
+  { id: "sakura", palette: { bg: "#fff3f6", panel: "#ffe4ec", card: "#fffafc", ink: "#4a2433", accent: "#d93d72", good: "#3f8f6b" } },
+  { id: "forest", palette: { bg: "#f1efe3", panel: "#e3e0cd", card: "#faf8ee", ink: "#1f2a1c", accent: "#b4532a", good: "#3c6e47" } },
+  { id: "ocean", palette: { bg: "#eef5fa", panel: "#e0edf6", card: "#f9fcff", ink: "#102a3c", accent: "#d9553a", good: "#1f8a70" } },
+  { id: "sunset", palette: { bg: "#17111f", panel: "#21182c", card: "#271c35", ink: "#fbecd9", accent: "#ff8a4c", good: "#5ed6a0" } },
+  { id: "arcade", palette: { bg: "#120726", panel: "#1b0d38", card: "#1e0e40", ink: "#f4f0ff", accent: "#ff3ea5", good: "#33f0c0" } },
+  { id: "mono", palette: { bg: "#ffffff", panel: "#f2f2f2", card: "#ffffff", ink: "#000000", accent: "#b3001b", good: "#00602f" } },
+];
+
+let THEME = (() => {
+  try {
+    const v = localStorage.getItem("filetoss.theme");
+    if (v && THEMES.some((th) => th.id === v)) return v;
+  } catch { /* private mode */ }
+  return "paper";
+})();
+
+document.documentElement.dataset.theme = THEME;
+
+function applyTheme(id) {
+  if (!THEMES.some((th) => th.id === id)) return;
+  THEME = id;
+  document.documentElement.dataset.theme = id;
+  try { localStorage.setItem("filetoss.theme", id); } catch { /* private mode */ }
+  renderThemes();
+}
+
+function renderThemes() {
+  const grid = $("#themeGrid");
+  if (!grid) return;
+  grid.innerHTML = THEMES.map((th) => {
+    const p = th.palette;
+    const on = th.id === THEME;
+    return `<button type="button" class="theme-card${on ? " on" : ""}" data-theme-id="${th.id}" role="radio" aria-checked="${on}" aria-pressed="${on}">
+      <div class="theme-prev" style="--p-bg:${p.bg};--p-panel:${p.panel};--p-card:${p.card};--p-ink:${p.ink};--p-accent:${p.accent};--p-good:${p.good}">
+        <div class="tp-top"><i></i><i></i><i></i></div>
+        <div class="tp-card"><b></b><span></span><em></em></div>
+        <div class="tp-btns"><u></u><s></s></div>
+      </div>
+      <div class="theme-info">
+        <div class="theme-name"><span>${esc(t("theme_" + th.id))}</span>${on ? `<span class="theme-check">${esc(t("themeActive"))}</span>` : ""}</div>
+        <div class="theme-desc">${esc(t("themeDesc_" + th.id))}</div>
+      </div>
+    </button>`;
+  }).join("");
+}
+
+function renderSettings() {
+  renderThemes();
+  document.querySelectorAll("#langPick button").forEach((b) => b.classList.toggle("on", b.dataset.setlang === LANG));
+  const v = (S.info && S.info.version) || "—";
+  const plat = { windows: "Windows", macos: "macOS", linux: "Linux" }[S.platform] || S.platform || "—";
+  $("#aboutText").textContent = t("aboutText", { version: v, platform: plat });
+}
 
 const savedLang = (() => {
   try { return localStorage.getItem("filetoss.lang"); } catch { return null; }
@@ -474,6 +590,7 @@ async function loadInfo() {
   renderDrives(info.drives);
   renderBin(info.bin);
   renderStartInfo();
+  if (!$("#settings").classList.contains("hidden")) renderSettings();
   loadPhones();
 }
 
@@ -487,6 +604,7 @@ function applyLanguage(lang) {
   if (S.bin) renderBin(S.bin);
   if (S.phones) renderPhones(S.phones);
   if (!$("#work").classList.contains("hidden") && S.result) render();
+  if (!$("#settings").classList.contains("hidden")) renderSettings();
   if (!$("#scanning").classList.contains("hidden") && S.scanStatus) {
     $("#scanFiles").textContent = t("scanFilesLive", { files: num(S.scanStatus.files), secs: S.scanStatus.elapsed.toFixed(1) });
   }
@@ -495,7 +613,13 @@ function applyLanguage(lang) {
 /* ---------------- scanning ---------------- */
 
 function show(view) {
-  for (const v of ["start", "scanning", "work"]) $("#" + v).classList.toggle("hidden", v !== view);
+  for (const v of ["start", "scanning", "work", "settings"]) $("#" + v).classList.toggle("hidden", v !== view);
+  const sb = $("#settingsBtn");
+  if (sb) {
+    const on = view === "settings";
+    sb.classList.toggle("on", on);
+    sb.setAttribute("aria-pressed", on ? "true" : "false");
+  }
 }
 
 async function scan(path, force = false) {
@@ -946,6 +1070,10 @@ document.addEventListener("keydown", (e) => {
   if (e.ctrlKey && e.key.toLowerCase() !== "z") return;
   const scanning = !$("#scanning").classList.contains("hidden");
   if (scanning) { if (e.key === "Escape") cancelScan(); return; }
+  if (!$("#settings").classList.contains("hidden")) {
+    if (e.key === "Escape") show("start");
+    return;
+  }
   if ($("#work").classList.contains("hidden")) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const map = {
@@ -982,6 +1110,10 @@ $("#pathForm").addEventListener("submit", (e) => {
 document.addEventListener("click", (e) => {
   const lang = e.target.closest(".lang-btn");
   if (lang) { applyLanguage(lang.dataset.lang); lang.blur(); return; }
+  const themeCard = e.target.closest(".theme-card");
+  if (themeCard) { applyTheme(themeCard.dataset.themeId); themeCard.blur(); return; }
+  const setLang = e.target.closest("#langPick button");
+  if (setLang) { applyLanguage(setLang.dataset.setlang); setLang.blur(); return; }
   const spot = e.target.closest(".spot, .crumbs button");
   if (spot) return scan(spot.dataset.path);
   const row = e.target.closest(".r");
@@ -1003,6 +1135,14 @@ $("#showKept").onchange = (e) => {
   e.target.blur();
   render();
 };
+$("#settingsBtn").onclick = () => {
+  if (!$("#settings").classList.contains("hidden")) { show("start"); return; }
+  if (S.polling) { clearInterval(S.polling); S.polling = null; S.scanStatus = null; api("/api/scan/cancel", {}); }
+  pauseMedia();
+  show("settings");
+  renderSettings();
+};
+$("#settingsBack").onclick = () => show("start");
 $("#homeBtn").onclick = () => {
   if (S.polling) { clearInterval(S.polling); S.polling = null; S.scanStatus = null; api("/api/scan/cancel", {}); }
   pauseMedia();

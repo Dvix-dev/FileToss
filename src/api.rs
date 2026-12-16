@@ -176,6 +176,7 @@ async fn api_info(State(_state): State<AppState>) -> Response {
             "bin": bin,
             "home": home,
             "platform": std::env::consts::OS,
+            "version": env!("CARGO_PKG_VERSION"),
         })
     })
     .await

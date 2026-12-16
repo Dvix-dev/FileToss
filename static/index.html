@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>FileToss - Find what fills your PC</title>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("filetoss.theme");
+    if (t && /^[a-z]+$/.test(t)) document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
 <link rel="icon" href="/favicon.ico">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/fonts/fonts.css">
@@ -16,6 +24,10 @@
     <button type="button" class="lang-btn" data-lang="en" title="English" aria-pressed="false">EN</button>
     <button type="button" class="lang-btn" data-lang="es" title="Español" aria-pressed="false">ES</button>
   </div>
+  <button type="button" class="settings-btn" id="settingsBtn" data-i18n-title="settingsBtn" title="Settings" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span data-i18n="settingsBtn">Settings</span>
+  </button>
   <div class="bin" id="binBox">
     <div class="bin-text">
       <div class="label" data-i18n="binLabel">Recycle Bin</div>
@@ -94,6 +106,31 @@
       <span data-i18n-html="hintOpenFile"><kbd>O</kbd> open file</span>
       <span data-i18n-html="hintSwitchList"><kbd>Tab</kbd> switch list</span>
     </div>
+  </section>
+</main>
+
+<!-- SETTINGS -->
+<main id="settings" class="settings hidden">
+  <div class="settings-head">
+    <h1 data-i18n="settingsTitle">Settings</h1>
+    <button type="button" class="ghost" id="settingsBack" data-i18n="backHome">Back to start</button>
+  </div>
+  <section class="set-block">
+    <h2 data-i18n="themeSection">Theme</h2>
+    <p class="set-lede" data-i18n="themeLede">Pick the look that fits you. Your choice is saved on this device.</p>
+    <div class="theme-grid" id="themeGrid" role="radiogroup" aria-label="Theme"></div>
+  </section>
+  <section class="set-block">
+    <h2 data-i18n="langSection">Language</h2>
+    <p class="set-lede" data-i18n="langLede">Language for the whole interface.</p>
+    <div class="lang-pick" id="langPick">
+      <button type="button" class="ghost" data-setlang="en">English</button>
+      <button type="button" class="ghost" data-setlang="es">Español</button>
+    </div>
+  </section>
+  <section class="set-block">
+    <h2 data-i18n="aboutSection">About</h2>
+    <p class="about-line" id="aboutText"></p>
   </section>
 </main>
 
