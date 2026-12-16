@@ -104,8 +104,8 @@ Para cada tarjeta:
 
 **Consejos útiles:**
 
-- Pulsa **`Enter`** sobre una carpeta para entrar en ella.
-- Pulsa **`Backspace`** para volver a la carpeta anterior.
+- Pulsa **`Enter`** sobre una carpeta, o el botón **Abrir carpeta para limpiar** de la tarjeta, para entrar en ella y limpiar su contenido dentro de FileToss sin salir a otra ventana.
+- Pulsa **`Backspace`** o el botón **Subir un nivel** de la ruta para volver a la carpeta anterior.
 - Pulsa **`Tab`** para alternar entre la lista de la carpeta y los archivos más grandes.
 - Pulsa **`Espacio`** para reproducir o pausar un video o audio, o para ver una vista previa.
 - Pulsa **`E`** para mostrar el archivo en el Explorador de Windows.

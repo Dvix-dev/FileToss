@@ -38,6 +38,10 @@ const I18N = {
     hintExplorer: "<kbd>E</kbd> show in {explorer}",
     hintOpenFile: "<kbd>O</kbd> open file",
     hintSwitchList: "<kbd>Tab</kbd> switch list",
+    openFolderToClean: "Open folder to clean",
+    openFolderTitle: "Open this folder inside FileToss and clean what's inside",
+    upOneLevel: "Up one level",
+    upTitle: "Go up one level (Backspace)",
     driveFree: "{size} free",
     driveUsedPct: "{pct}% used",
     phoneLooking: "Looking for connected phones…",
@@ -166,6 +170,10 @@ const I18N = {
     hintExplorer: "<kbd>E</kbd> ver en {explorer}",
     hintOpenFile: "<kbd>O</kbd> abrir archivo",
     hintSwitchList: "<kbd>Tab</kbd> cambiar lista",
+    openFolderToClean: "Abrir carpeta para limpiar",
+    openFolderTitle: "Abre esta carpeta dentro de FileToss y limpia lo que hay dentro",
+    upOneLevel: "Subir un nivel",
+    upTitle: "Subir un nivel (Backspace)",
     driveFree: "{size} libres",
     driveUsedPct: "{pct}% usado",
     phoneLooking: "Buscando teléfonos conectados…",
@@ -725,8 +733,30 @@ function render() {
   renderCard();
 }
 
+function parentPath(p) {
+  const phone = isPhonePath(p);
+  const s = phone ? "\\" : sep();
+  const root = String(p).replace(/[\\/]+$/, "");
+  const i = root.lastIndexOf(s);
+  if (i < 0) return null;
+  let parent = root.slice(0, i);
+  if (s === "\\") {
+    if (!parent.includes("\\")) {
+      if (phone) return null;
+      parent += "\\";
+    }
+  } else {
+    parent = parent || "/";
+  }
+  return key(parent) === key(p) ? null : parent;
+}
+
 function renderCrumbs() {
   const root = S.result.root;
+  const parent = parentPath(root);
+  const upHtml = parent
+    ? `<button type="button" class="crumb-up" title="${esc(t("upTitle"))}"><span aria-hidden="true">&uarr;</span> ${esc(t("upOneLevel"))}</button><span class="sep">·</span>`
+    : "";
   if (isPhonePath(root)) {
     const parts = root.slice(4).split("\\").filter(Boolean);
     let acc = "mtp:";
@@ -735,7 +765,7 @@ function renderCrumbs() {
       const label = i === 0 ? p + " " + t("phoneCrumbs") : p;
       return `<button data-path="${esc(acc)}">${esc(label)}</button>`;
     });
-    $("#crumbs").innerHTML = out.join('<span class="sep">\\</span>');
+    $("#crumbs").innerHTML = upHtml + out.join('<span class="sep">\\</span>');
     return;
   }
   const s = sep();
@@ -749,7 +779,7 @@ function renderCrumbs() {
     }
     return `<button data-path="${esc(acc)}">${esc(p)}</button>`;
   });
-  $("#crumbs").innerHTML = out.join(`<span class="sep">${esc(s)}</span>`);
+  $("#crumbs").innerHTML = upHtml + out.join(`<span class="sep">${esc(s)}</span>`);
 }
 
 function renderLedger() {
@@ -825,6 +855,10 @@ function renderCard() {
         <div class="name">${esc(it.name)}</div>
         <div class="path">${esc(it.path)}</div>
         <div class="facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</div>
+        ${it.isDir ? `<button type="button" class="open-folder-btn" title="${esc(t("openFolderTitle"))}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>${esc(t("openFolderToClean"))}</span><kbd>Enter</kbd>
+        </button>` : ""}
       </div>
       <div class="size">${cardSizeHtml(it)}</div>
       ${warns.join("")}
@@ -1047,14 +1081,8 @@ function openDir() {
 
 function up() {
   if (!S.result) return;
-  const s = sep();
-  const root = S.result.root.replace(/[\\/]+$/, "");
-  const i = root.lastIndexOf(s);
-  if (i < 0) return;
-  let parent = root.slice(0, i);
-  if (s === "\\" && !parent.includes("\\")) parent += "\\";
-  if (s === "/") parent = parent || "/";
-  if (key(parent) !== key(S.result.root)) scan(parent);
+  const parent = parentPath(S.result.root);
+  if (parent) scan(parent);
 }
 
 function toggleMedia() {
@@ -1114,6 +1142,10 @@ document.addEventListener("click", (e) => {
   if (themeCard) { applyTheme(themeCard.dataset.themeId); themeCard.blur(); return; }
   const setLang = e.target.closest("#langPick button");
   if (setLang) { applyLanguage(setLang.dataset.setlang); setLang.blur(); return; }
+  const upBtn = e.target.closest(".crumb-up");
+  if (upBtn) { up(); return; }
+  const openFolder = e.target.closest(".open-folder-btn");
+  if (openFolder) { openDir(); return; }
   const spot = e.target.closest(".spot, .crumbs button");
   if (spot) return scan(spot.dataset.path);
   const row = e.target.closest(".r");
