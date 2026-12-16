@@ -141,6 +141,7 @@ Cierra la ventana negra de consola o pulsa `Ctrl+C` en ella. También puedes cer
 ## ✨ Qué puedes hacer con FileToss
 
 - **Escaneo rápido y paralelo** de carpetas, unidades completas y teléfonos.
+- **Buscador de archivos duplicados**: analiza una carpeta, agrupa los archivos idénticos por contenido (tamaño y SHA-256) y muestra cuánto espacio puedes liberar. Marcas las copias sobrantes y las tiras a la Papelera; cada grupo conserva siempre al menos una copia.
 - **Ajustes con 9 temas**: botón **Ajustes** en la barra superior para elegir entre Papel, Medianoche, Terminal, Sakura, Bosque, Océano, Atardecer, Arcade y Mono. Cada tema tiene su propia paleta, tipografía y formas; la elección se guarda en el dispositivo.
 - **Interfaz en inglés y español**: selector **EN | ES** en la barra superior y en Ajustes, detección automática del idioma del navegador y preferencia guardada.
 - **Tamaño real de cada carpeta**, ordenado de mayor a menor, con contadores de archivos y bytes en directo.
@@ -293,7 +294,7 @@ Incluye **11 pruebas unitarias** (rangos HTTP, seguridad de rutas, escáner y le
 
 La interfaz incluida usa estos endpoints y campos JSON:
 
-`GET /api/info`, `GET /api/phones`, `GET /api/scan/status`, `GET /api/peek?path=...`, `GET /api/file?path=...` (con `Range`), `POST /api/scan`, `POST /api/scan/cancel`, `POST /api/trash`, `POST /api/reveal`, `POST /api/open`, `POST /api/empty-bin`.
+`GET /api/info`, `GET /api/phones`, `GET /api/scan/status`, `GET /api/dupes/status`, `GET /api/peek?path=...`, `GET /api/file?path=...` (con `Range`), `POST /api/scan`, `POST /api/scan/cancel`, `POST /api/dupes`, `POST /api/dupes/cancel`, `POST /api/trash`, `POST /api/reveal`, `POST /api/open`, `POST /api/empty-bin`.
 
 Todos los `POST` requieren la cabecera `X-FileToss: 1`. No hay límite diario ni licencias: borrar es gratis e ilimitado.
 

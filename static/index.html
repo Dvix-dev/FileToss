@@ -49,6 +49,21 @@
   <div class="spots" id="spots"></div>
   <div class="spots-label" data-i18n-html="wholeDrives">Whole drives <span class="dim">(slower)</span></div>
   <div class="spots" id="driveSpots"></div>
+  <section class="dupes-entry" id="dupesEntry">
+    <h2 data-i18n="dupesTitle">Duplicate files</h2>
+    <p class="dupes-lede" data-i18n="dupesLede">Find identical files by content and move the extra copies to the Recycle Bin. At least one copy of every file always stays.</p>
+    <form id="dupesForm" class="dupes-form">
+      <input id="dupesInput" spellcheck="false" autocomplete="off" placeholder="C:\Users\you\Pictures">
+      <select id="dupesMin" aria-label="Minimum size" data-i18n-title="dupesMinLabel" title="Ignore files smaller than">
+        <option value="1024" selected>&ge; 1 KB</option>
+        <option value="102400">&ge; 100 KB</option>
+        <option value="1048576">&ge; 1 MB</option>
+      </select>
+      <button type="submit" class="solid" data-i18n="dupesFind">Find duplicates</button>
+    </form>
+    <div class="spots-label" data-i18n="dupesQuick">Quick picks</div>
+    <div class="spots" id="dupesSpots"></div>
+  </section>
   <div id="phoneSection" class="phone-section hidden"></div>
 </main>
 
@@ -107,6 +122,42 @@
       <span data-i18n-html="hintSwitchList"><kbd>Tab</kbd> switch list</span>
     </div>
   </section>
+</main>
+
+<!-- DUPLICATES -->
+<main id="dupes" class="dupes hidden">
+  <div class="dupes-head">
+    <div>
+      <h1 data-i18n="dupesTitle">Duplicate files</h1>
+      <p class="dupes-sub" id="dupesSub"></p>
+    </div>
+    <button type="button" class="ghost" id="dupesBack" data-i18n="backHome">Back to start</button>
+  </div>
+  <div id="dupesProgress" class="dupes-progress hidden">
+    <div class="scan-label" data-i18n="dupesScanning">Looking for duplicates</div>
+    <div class="scan-root" id="dupesProgressRoot"></div>
+    <div class="dupes-phase" id="dupesPhase"></div>
+    <div class="dupes-counts" id="dupesCounts"></div>
+    <div class="scan-current" id="dupesCurrent"></div>
+    <button type="button" class="ghost" id="dupesCancel" data-i18n="dupesCancel">Cancel</button>
+  </div>
+  <div id="dupesResults" class="hidden">
+    <div class="dupes-summary">
+      <div class="dupes-waste">
+        <span class="label" data-i18n="dupesWasted">You can free</span>
+        <span class="value" id="dupesWasted">0 B</span>
+      </div>
+      <div class="dupes-stats" id="dupesStats"></div>
+      <p class="dupes-legend" data-i18n="dupesLegend">Checked files go to the Recycle Bin. Each group always keeps at least one copy.</p>
+      <div class="dupes-toolbar">
+        <button type="button" class="ghost" id="dupesSelectAll" data-i18n="dupesSelectAll">Select extra copies</button>
+        <button type="button" class="ghost" id="dupesSelectNone" data-i18n="dupesSelectNone">Unselect all</button>
+        <span class="dupes-sel-info" id="dupesSelInfo"></span>
+        <button type="button" class="solid" id="dupesBinBtn"></button>
+      </div>
+    </div>
+    <div id="dupesGroups" class="dupes-groups"></div>
+  </div>
 </main>
 
 <!-- SETTINGS -->

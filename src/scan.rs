@@ -184,7 +184,7 @@ impl DirStats {
     }
 }
 
-fn mtime_of(md: &Metadata) -> f64 {
+pub(crate) fn mtime_of(md: &Metadata) -> f64 {
     md.modified()
         .ok()
         .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
@@ -192,7 +192,7 @@ fn mtime_of(md: &Metadata) -> f64 {
         .unwrap_or(0.0)
 }
 
-fn file_atomic_attrs(md: &Metadata) -> (bool, bool) {
+pub(crate) fn file_atomic_attrs(md: &Metadata) -> (bool, bool) {
     // Returns (skip, is_cloud).
     let ft = md.file_type();
     if ft.is_symlink() {

@@ -1,4 +1,5 @@
 mod api;
+mod dupes;
 mod mime;
 mod model;
 mod peek;

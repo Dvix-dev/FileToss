@@ -140,6 +140,36 @@ const I18N = {
     langLede: "Language for the whole interface.",
     aboutSection: "About",
     aboutText: "Version {version} · {platform}. Free and with no limits: no account and no tracking.",
+    dupesTitle: "Duplicate files",
+    dupesLede: "Find identical files by content and move the extra copies to the Recycle Bin. At least one copy of every file always stays.",
+    dupesFind: "Find duplicates",
+    dupesQuick: "Quick picks",
+    dupesMinLabel: "Ignore files smaller than",
+    dupesScanning: "Looking for duplicates",
+    dupesPhaseIndex: "Reading folders",
+    dupesPhaseHash: "Comparing contents",
+    dupesFilesIndexed: "{files} files read · {secs}s",
+    dupesFilesHashed: "{hashed} of {indexed} files compared · {secs}s",
+    dupesCancel: "Cancel",
+    dupesWasted: "You can free",
+    dupesSummary: "{groups} groups · {dups} extra copies · {scanned} files scanned",
+    dupesTruncated: "showing the {n} biggest groups",
+    dupesLegend: "Checked files go to the Recycle Bin. Each group always keeps at least one copy.",
+    dupesSelectAll: "Select extra copies",
+    dupesSelectNone: "Unselect all",
+    dupesSelection: "{n} selected · {size}",
+    dupesBinBtn: "Move {n} to bin",
+    dupesBinBtnZero: "Move to bin",
+    dupesCheckTitle: "Check to move this file to the Recycle Bin",
+    dupesCopiesLine: "{n} copies · {size} each",
+    dupesKept: "Stays",
+    dupesWillBin: "To bin",
+    dupesKeepOne: "Keep at least one copy in each group",
+    dupesEmpty: "No duplicate files found here.",
+    dupesEmptyHint: "Try another folder, a bigger one, or lower the minimum size.",
+    dupesMoving: "Moving {n} files to the bin…",
+    dupesMoved: "Moved {n} files to the bin. Empty it to free {size}.",
+    dupesMovedSome: "Moved {ok} files. {failed} could not be moved.",
   },
   es: {
     docTitle: "FileToss - Encuentra lo que llena tu PC",
@@ -272,6 +302,36 @@ const I18N = {
     langLede: "Idioma de toda la interfaz.",
     aboutSection: "Acerca de",
     aboutText: "Versión {version} · {platform}. Gratis y sin límites: sin cuenta y sin rastreo.",
+    dupesTitle: "Archivos duplicados",
+    dupesLede: "Encuentra archivos idénticos por contenido y mueve las copias sobrantes a la Papelera. Siempre queda al menos una copia de cada archivo.",
+    dupesFind: "Buscar duplicados",
+    dupesQuick: "Accesos rápidos",
+    dupesMinLabel: "Ignorar archivos menores de",
+    dupesScanning: "Buscando duplicados",
+    dupesPhaseIndex: "Leyendo carpetas",
+    dupesPhaseHash: "Comparando contenidos",
+    dupesFilesIndexed: "{files} archivos leídos · {secs} s",
+    dupesFilesHashed: "{hashed} de {indexed} archivos comparados · {secs} s",
+    dupesCancel: "Cancelar",
+    dupesWasted: "Puedes liberar",
+    dupesSummary: "{groups} grupos · {dups} copias sobrantes · {scanned} archivos revisados",
+    dupesTruncated: "se muestran los {n} grupos más grandes",
+    dupesLegend: "Los archivos marcados van a la Papelera. Cada grupo conserva siempre al menos una copia.",
+    dupesSelectAll: "Marcar copias sobrantes",
+    dupesSelectNone: "Desmarcar todo",
+    dupesSelection: "{n} marcados · {size}",
+    dupesBinBtn: "Tirar {n} a la Papelera",
+    dupesBinBtnZero: "Tirar a la Papelera",
+    dupesCheckTitle: "Marca para mover este archivo a la Papelera",
+    dupesCopiesLine: "{n} copias · {size} cada una",
+    dupesKept: "Se queda",
+    dupesWillBin: "Va a la Papelera",
+    dupesKeepOne: "Conserva al menos una copia en cada grupo",
+    dupesEmpty: "No se encontraron archivos duplicados aquí.",
+    dupesEmptyHint: "Prueba con otra carpeta, una más grande o baja el tamaño mínimo.",
+    dupesMoving: "Moviendo {n} archivos a la Papelera…",
+    dupesMoved: "Movidos {n} archivos a la Papelera. Vacíala para liberar {size}.",
+    dupesMovedSome: "Movidos {ok} archivos. {failed} no se pudieron mover.",
   },
 };
 
@@ -405,6 +465,7 @@ const SERVER_ES = {
   "The Android system folder holds every app's data. Open it to look, but it can't be deleted whole.": "La carpeta Android del sistema guarda los datos de todas las apps. Ábrela para mirar, pero no se puede borrar entera.",
   "App data: deleting can reset or break that app (game downloads in 'obb' will re-download).": "Datos de app: borrar puede reiniciar o romper esa app (las descargas de juegos en 'obb' se volverán a descargar).",
   "That folder doesn't exist.": "Esa carpeta no existe.",
+  "Duplicate search works on folders on this PC.": "La búsqueda de duplicados funciona con carpetas de este PC.",
   "not found": "No encontrado.",
   "Invalid JSON body.": "Cuerpo JSON no válido.",
   "Already gone.": "Ya no existe.",
@@ -488,6 +549,11 @@ const S = {
   bin: null,
   phones: null,
   platform: null,
+  dupes: null,
+  dupeSel: new Set(),
+  dupePoll: null,
+  dupStatus: null,
+  dupRoot: "",
 };
 
 const isPhonePath = (p) => p.toLowerCase().startsWith("mtp:");
@@ -588,6 +654,7 @@ function renderStartInfo() {
     `<button class="spot" style="animation-delay:${i * 35}ms" data-path="${esc(s.path)}">${esc(spotLabel(s.label))}<small>${esc(s.path)}</small></button>`).join("");
   $("#driveSpots").innerHTML = info.drives.map((d, i) =>
     `<button class="spot" style="animation-delay:${(info.spots.length + i) * 35}ms" data-path="${esc(d.path)}">${esc(d.path)}<small>${esc(t("usedSize", { size: fmt(d.used) }))}</small></button>`).join("");
+  renderDupesSpots();
 }
 
 async function loadInfo() {
@@ -613,6 +680,11 @@ function applyLanguage(lang) {
   if (S.phones) renderPhones(S.phones);
   if (!$("#work").classList.contains("hidden") && S.result) render();
   if (!$("#settings").classList.contains("hidden")) renderSettings();
+  if (!$("#dupes").classList.contains("hidden")) {
+    if (S.dupes) renderDupes();
+    else if (S.dupStatus) renderDupesProgress(S.dupStatus);
+    else if (S.dupRoot) $("#dupesSub").textContent = S.dupRoot;
+  }
   if (!$("#scanning").classList.contains("hidden") && S.scanStatus) {
     $("#scanFiles").textContent = t("scanFilesLive", { files: num(S.scanStatus.files), secs: S.scanStatus.elapsed.toFixed(1) });
   }
@@ -621,7 +693,7 @@ function applyLanguage(lang) {
 /* ---------------- scanning ---------------- */
 
 function show(view) {
-  for (const v of ["start", "scanning", "work", "settings"]) $("#" + v).classList.toggle("hidden", v !== view);
+  for (const v of ["start", "scanning", "work", "settings", "dupes"]) $("#" + v).classList.toggle("hidden", v !== view);
   const sb = $("#settingsBtn");
   if (sb) {
     const on = view === "settings";
@@ -1091,6 +1163,211 @@ function toggleMedia() {
   if (m.paused) { m.muted = m.tagName === "VIDEO" ? false : m.muted; m.play(); } else m.pause();
 }
 
+/* ---------------- duplicates ---------------- */
+
+function renderDupesSpots() {
+  const info = S.info;
+  if (!info) return;
+  $("#dupesInput").placeholder = info.home + sep() + "Pictures";
+  const skip = new Set(["AppData Local", "Temp"]);
+  const spots = info.spots.filter((s) => !skip.has(s.label));
+  $("#dupesSpots").innerHTML = spots.map((s, i) =>
+    `<button type="button" class="spot dupe-spot" style="animation-delay:${i * 35}ms" data-dupes-path="${esc(s.path)}">${esc(spotLabel(s.label))}<small>${esc(s.path)}</small></button>`).join("");
+}
+
+function stopDupes() {
+  if (S.dupePoll) {
+    clearInterval(S.dupePoll);
+    S.dupePoll = null;
+    S.dupStatus = null;
+    api("/api/dupes/cancel", {}).catch(() => {});
+  }
+}
+
+async function startDupesScan(path) {
+  const minSize = +($("#dupesMin").value || 1024);
+  try {
+    await api("/api/dupes", { path, minSize });
+  } catch (e) {
+    return toast(esc(trServer(e.message)), { err: true });
+  }
+  pauseMedia();
+  clearInterval(S.dupePoll);
+  S.dupes = null;
+  S.dupeSel = new Set();
+  S.dupRoot = path;
+  show("dupes");
+  $("#dupesSub").textContent = path;
+  $("#dupesResults").classList.add("hidden");
+  $("#dupesProgress").classList.remove("hidden");
+  $("#dupesProgressRoot").textContent = path;
+  $("#dupesPhase").textContent = t("dupesPhaseIndex");
+  $("#dupesCounts").textContent = "";
+  $("#dupesCurrent").textContent = "";
+  const tick = async () => {
+    const st = await api("/api/dupes/status").catch(() => null);
+    if (!st || st.idle) return;
+    S.dupStatus = st;
+    renderDupesProgress(st);
+    if (!st.done) return;
+    clearInterval(S.dupePoll);
+    S.dupePoll = null;
+    S.dupStatus = null;
+    if (st.error) {
+      if (!/cancelled|cancelado/i.test(st.error)) toast(esc(trServer(st.error)), { err: true });
+      show("start");
+      return;
+    }
+    if (st.result) {
+      S.dupes = st.result;
+      S.dupeSel = new Set();
+      for (const g of st.result.groups) {
+        g.files.forEach((f, i) => { if (i > 0) S.dupeSel.add(key(f.path)); });
+      }
+      renderDupes();
+    }
+  };
+  S.dupePoll = setInterval(tick, 300);
+  tick();
+}
+
+function cancelDupesScan() {
+  stopDupes();
+  show("start");
+}
+
+function renderDupesProgress(st) {
+  if (!st) return;
+  const hashing = st.phase === "hash";
+  $("#dupesPhase").textContent = t(hashing ? "dupesPhaseHash" : "dupesPhaseIndex");
+  $("#dupesCounts").textContent = hashing
+    ? t("dupesFilesHashed", { hashed: num(st.hashed), indexed: num(st.files), secs: st.elapsed.toFixed(1) })
+    : t("dupesFilesIndexed", { files: num(st.files), secs: st.elapsed.toFixed(1) });
+  $("#dupesCurrent").textContent = st.current || "";
+}
+
+function dupeSelectedFiles() {
+  const out = [];
+  if (!S.dupes) return out;
+  for (const g of S.dupes.groups) {
+    for (const f of g.files) if (S.dupeSel.has(key(f.path))) out.push(f);
+  }
+  return out;
+}
+
+function recomputeDupes() {
+  const r = S.dupes;
+  if (!r) return;
+  r.totalGroups = r.groups.length;
+  r.totalFiles = r.groups.reduce((a, g) => a + g.files.length - 1, 0);
+  r.wasted = r.groups.reduce((a, g) => a + g.wasted, 0);
+}
+
+function removeDupeFile(path) {
+  if (!S.dupes) return;
+  const k = key(path);
+  for (const g of S.dupes.groups) {
+    const before = g.files.length;
+    g.files = g.files.filter((f) => key(f.path) !== k);
+    if (g.files.length !== before) g.wasted = g.size * Math.max(0, g.files.length - 1);
+  }
+  S.dupes.groups = S.dupes.groups.filter((g) => g.files.length >= 2);
+  recomputeDupes();
+}
+
+function renderDupeGroups() {
+  const r = S.dupes;
+  const box = $("#dupesGroups");
+  if (!r.groups.length) {
+    box.innerHTML = `<div class="dupes-empty"><h2>${esc(t("dupesEmpty"))}</h2><p>${esc(t("dupesEmptyHint"))}</p></div>`;
+    return;
+  }
+  box.innerHTML = r.groups.map((g) => {
+    const first = g.files[0] || {};
+    const extLabel = (first.ext || "").replace(".", "").toUpperCase() || t("fileWord");
+    const rows = g.files.map((f) => {
+      const checked = S.dupeSel.has(key(f.path));
+      return `<li class="dupe-file${checked ? " on" : ""}">
+        <label class="dupe-check" title="${esc(t("dupesCheckTitle"))}">
+          <input type="checkbox" data-dupe-path="${esc(f.path)}"${checked ? " checked" : ""} aria-label="${esc(t("dupesCheckTitle"))}">
+        </label>
+        <div class="dupe-file-main">
+          <div class="dupe-file-name">${esc(f.name)}</div>
+          <div class="dupe-file-path">${esc(f.path)}</div>
+          <div class="dupe-file-meta"><span>${esc(t("modified", { date: fmtDate(f.mtime) }))}</span> · <b class="dupe-state ${checked ? "bin" : "keep"}">${esc(t(checked ? "dupesWillBin" : "dupesKept"))}</b></div>
+        </div>
+      </li>`;
+    }).join("");
+    return `<article class="dupe-group">
+      <header class="dupe-group-head">
+        <div class="dupe-badge">${esc(extLabel)}</div>
+        <div class="dupe-group-title">
+          <div class="dupe-group-name">${esc(first.name || "")}</div>
+          <div class="dupe-group-meta">${esc(t("dupesCopiesLine", { n: g.files.length, size: fmt(g.size) }))}</div>
+        </div>
+        <div class="dupe-group-waste"><span>${esc(t("dupesWasted"))}</span><b>${fmt(g.wasted)}</b></div>
+      </header>
+      <ul class="dupe-files">${rows}</ul>
+    </article>`;
+  }).join("");
+}
+
+function updateDupeSummary() {
+  const r = S.dupes;
+  if (!r) return;
+  const selected = dupeSelectedFiles();
+  const bytes = selected.reduce((a, f) => a + f.size, 0);
+  $("#dupesWasted").textContent = fmt(r.wasted);
+  $("#dupesStats").textContent = t("dupesSummary", {
+    groups: num(r.totalGroups),
+    dups: num(r.totalFiles),
+    scanned: num(r.scannedFiles),
+  }) + (r.truncated ? " · " + t("dupesTruncated", { n: r.groups.length }) : "");
+  $("#dupesSelInfo").textContent = t("dupesSelection", { n: num(selected.length), size: fmt(bytes) });
+  const btn = $("#dupesBinBtn");
+  btn.disabled = selected.length === 0;
+  btn.textContent = selected.length ? t("dupesBinBtn", { n: num(selected.length) }) : t("dupesBinBtnZero");
+}
+
+function renderDupes() {
+  const r = S.dupes;
+  if (!r) return;
+  $("#dupesSub").textContent = r.root;
+  $("#dupesProgress").classList.add("hidden");
+  $("#dupesResults").classList.remove("hidden");
+  renderDupeGroups();
+  updateDupeSummary();
+}
+
+async function binSelectedDupes() {
+  if (!S.dupes) return;
+  const files = dupeSelectedFiles();
+  if (!files.length) return;
+  $("#dupesBinBtn").disabled = true;
+  const totalBytes = files.reduce((a, f) => a + f.size, 0);
+  toast(esc(t("dupesMoving", { n: num(files.length) })), { ms: 2500 });
+  let ok = 0, failed = 0, movedBytes = 0;
+  for (const f of files) {
+    try {
+      const res = await api("/api/trash", { path: f.path });
+      ok++;
+      movedBytes += f.size;
+      S.dupeSel.delete(key(f.path));
+      removeDupeFile(f.path);
+      if (res.bin) renderBin(res.bin);
+      if (res.drives) renderDrives(res.drives, res.phones);
+    } catch (e) {
+      failed++;
+      S.dupeSel.delete(key(f.path));
+      toast(t("toastCant", { action: t("actionBin"), name: esc(f.name), message: esc(trServer(e.message)) }), { err: true, ms: 5000 });
+    }
+  }
+  if (ok) $("#emptyBin").classList.add("nudge");
+  renderDupes();
+  if (failed) toast(esc(t("dupesMovedSome", { ok: num(ok), failed: num(failed) })), { ms: 4500 });
+  else if (ok) toast(esc(t("dupesMoved", { n: num(ok), size: fmt(movedBytes) })), { ms: 4500 });
+}
+
 /* ---------------- wiring ---------------- */
 
 document.addEventListener("keydown", (e) => {
@@ -1100,6 +1377,13 @@ document.addEventListener("keydown", (e) => {
   if (scanning) { if (e.key === "Escape") cancelScan(); return; }
   if (!$("#settings").classList.contains("hidden")) {
     if (e.key === "Escape") show("start");
+    return;
+  }
+  if (!$("#dupes").classList.contains("hidden")) {
+    if (e.key === "Escape") {
+      if (S.dupePoll) cancelDupesScan();
+      else show("start");
+    }
     return;
   }
   if ($("#work").classList.contains("hidden")) return;
@@ -1146,6 +1430,8 @@ document.addEventListener("click", (e) => {
   if (upBtn) { up(); return; }
   const openFolder = e.target.closest(".open-folder-btn");
   if (openFolder) { openDir(); return; }
+  const dupeSpot = e.target.closest(".dupe-spot");
+  if (dupeSpot) { startDupesScan(dupeSpot.dataset.dupesPath); return; }
   const spot = e.target.closest(".spot, .crumbs button");
   if (spot) return scan(spot.dataset.path);
   const row = e.target.closest(".r");
@@ -1170,6 +1456,7 @@ $("#showKept").onchange = (e) => {
 $("#settingsBtn").onclick = () => {
   if (!$("#settings").classList.contains("hidden")) { show("start"); return; }
   if (S.polling) { clearInterval(S.polling); S.polling = null; S.scanStatus = null; api("/api/scan/cancel", {}); }
+  stopDupes();
   pauseMedia();
   show("settings");
   renderSettings();
@@ -1177,6 +1464,7 @@ $("#settingsBtn").onclick = () => {
 $("#settingsBack").onclick = () => show("start");
 $("#homeBtn").onclick = () => {
   if (S.polling) { clearInterval(S.polling); S.polling = null; S.scanStatus = null; api("/api/scan/cancel", {}); }
+  stopDupes();
   pauseMedia();
   show("start");
   loadInfo();
@@ -1189,6 +1477,53 @@ $("#emptyBin").onclick = async () => {
     if (!res.bin.items) { $("#emptyBin").classList.remove("nudge"); toast(esc(t("toastBinEmptied"))); }
   }
 };
+$("#dupesForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("#dupesInput").value.trim().replace(/^"|"$/g, "");
+  if (v) { $("#dupesInput").blur(); startDupesScan(v); }
+});
+$("#dupesBack").onclick = () => { stopDupes(); show("start"); };
+$("#dupesCancel").onclick = cancelDupesScan;
+$("#dupesSelectAll").onclick = () => {
+  if (!S.dupes) return;
+  S.dupeSel = new Set();
+  for (const g of S.dupes.groups) g.files.forEach((f, i) => { if (i > 0) S.dupeSel.add(key(f.path)); });
+  renderDupeGroups();
+  updateDupeSummary();
+};
+$("#dupesSelectNone").onclick = () => {
+  if (!S.dupes) return;
+  S.dupeSel = new Set();
+  renderDupeGroups();
+  updateDupeSummary();
+};
+$("#dupesBinBtn").onclick = binSelectedDupes;
+document.addEventListener("change", (e) => {
+  if (!e.target.matches("input[data-dupe-path]") || !S.dupes) return;
+  const k = key(e.target.dataset.dupePath);
+  if (e.target.checked) {
+    const group = S.dupes.groups.find((g) => g.files.some((f) => key(f.path) === k));
+    const othersKept = group ? group.files.filter((f) => key(f.path) !== k && !S.dupeSel.has(key(f.path))).length : 1;
+    if (othersKept < 1) {
+      e.target.checked = false;
+      toast(esc(t("dupesKeepOne")), { err: true });
+      return;
+    }
+    S.dupeSel.add(k);
+  } else {
+    S.dupeSel.delete(k);
+  }
+  const row = e.target.closest(".dupe-file");
+  if (row) {
+    row.classList.toggle("on", e.target.checked);
+    const state = row.querySelector(".dupe-state");
+    if (state) {
+      state.className = "dupe-state " + (e.target.checked ? "bin" : "keep");
+      state.textContent = t(e.target.checked ? "dupesWillBin" : "dupesKept");
+    }
+  }
+  updateDupeSummary();
+});
 document.querySelectorAll("button").forEach((b) => b.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") e.preventDefault(); }));
 
 applyStatic();

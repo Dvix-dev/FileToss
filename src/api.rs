@@ -18,6 +18,7 @@ use serde_json::{json, Value};
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
 use tokio_stream::wrappers::ReceiverStream;
 
+use crate::dupes::DupJob;
 use crate::mime;
 use crate::model::ScanJob;
 use crate::phone::{self, PhoneCache, PhoneScanJob};
@@ -34,6 +35,7 @@ const MAX_BODY: usize = 64 * 1024;
 pub struct AppState {
     scan: Arc<Mutex<Option<Arc<dyn ScanJob>>>>,
     phones: Arc<Mutex<PhoneCache>>,
+    dupes: Arc<Mutex<Option<Arc<DupJob>>>>,
 }
 
 impl AppState {
@@ -41,6 +43,7 @@ impl AppState {
         Self {
             scan: Arc::new(Mutex::new(None)),
             phones: Arc::new(Mutex::new(PhoneCache::default())),
+            dupes: Arc::new(Mutex::new(None)),
         }
     }
 }
@@ -54,6 +57,9 @@ pub fn router(state: AppState) -> Router {
         .route("/api/file", get(api_file))
         .route("/api/scan", post(api_scan))
         .route("/api/scan/cancel", post(api_scan_cancel))
+        .route("/api/dupes", post(api_dupes))
+        .route("/api/dupes/status", get(api_dupes_status))
+        .route("/api/dupes/cancel", post(api_dupes_cancel))
         .route("/api/trash", post(api_trash))
         .route("/api/reveal", post(api_reveal))
         .route("/api/open", post(api_open))
@@ -160,6 +166,14 @@ struct PathReq {
 struct TrashReq {
     #[serde(default)]
     path: String,
+}
+
+#[derive(Deserialize)]
+struct DupReq {
+    #[serde(default)]
+    path: String,
+    #[serde(default, rename = "minSize")]
+    min_size: u64,
 }
 
 // ---------------------------------------------------------------- GET handlers
@@ -505,6 +519,86 @@ async fn api_scan(State(state): State<AppState>, body: axum::body::Bytes) -> Res
 async fn api_scan_cancel(State(state): State<AppState>) -> Response {
     let job = {
         let guard = state.scan.lock().unwrap_or_else(|e| e.into_inner());
+        guard.clone()
+    };
+    if let Some(job) = job {
+        job.cancel();
+    }
+    Json(json!({"ok": true})).into_response()
+}
+
+async fn api_dupes(State(state): State<AppState>, body: axum::body::Bytes) -> Response {
+    let req: DupReq = match parse_body(&body) {
+        Ok(r) => r,
+        Err(e) => return json_err(StatusCode::BAD_REQUEST, e),
+    };
+    let path = req.path;
+    if safety::is_phone_path(&path) {
+        return json_err(
+            StatusCode::BAD_REQUEST,
+            "Duplicate search works on folders on this PC.",
+        );
+    }
+    if path.trim().is_empty() {
+        return json_err(StatusCode::BAD_REQUEST, "That folder doesn't exist.");
+    }
+    let abs = absolute_clean(Path::new(&path));
+    let is_dir = std::fs::metadata(&abs).map(|m| m.is_dir()).unwrap_or(false);
+    if !is_dir {
+        return json_err(StatusCode::BAD_REQUEST, "That folder doesn't exist.");
+    }
+    let root = abs.to_string_lossy().into_owned();
+    let min_size = if req.min_size == 0 {
+        1024
+    } else {
+        req.min_size.min(100 * 1024 * 1024)
+    };
+    let job = Arc::new(DupJob::new(root, min_size));
+    let runner = job.clone();
+    {
+        let mut guard = state.dupes.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(old) = guard.as_ref() {
+            if !old.is_done() {
+                old.cancel();
+            }
+        }
+        *guard = Some(job);
+    }
+    if let Err(e) = std::thread::Builder::new()
+        .name("filetoss-dupes".to_string())
+        .spawn(move || runner.run())
+    {
+        let mut guard = state.dupes.lock().unwrap_or_else(|e| e.into_inner());
+        *guard = None;
+        return json_err(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Couldn't start scan: {e}"),
+        );
+    }
+    Json(json!({"ok": true})).into_response()
+}
+
+async fn api_dupes_status(State(state): State<AppState>) -> Response {
+    let job = {
+        let guard = state.dupes.lock().unwrap_or_else(|e| e.into_inner());
+        guard.clone()
+    };
+    let Some(job) = job else {
+        return Json(json!({"idle": true})).into_response();
+    };
+    let progress = job.progress();
+    let mut value = serde_json::to_value(progress).unwrap_or_else(|_| json!({}));
+    if let Some(result) = job.result() {
+        if let Ok(rv) = serde_json::to_value(result) {
+            value["result"] = rv;
+        }
+    }
+    Json(value).into_response()
+}
+
+async fn api_dupes_cancel(State(state): State<AppState>) -> Response {
+    let job = {
+        let guard = state.dupes.lock().unwrap_or_else(|e| e.into_inner());
         guard.clone()
     };
     if let Some(job) = job {
