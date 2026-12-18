@@ -12,7 +12,7 @@
 <p align="center">
   <a href="#inicio-rápido-para-todos"><img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-15130f?style=for-the-badge&logo=windows11&logoColor=ece6da" alt="Windows, Linux y macOS"></a>
   <a href="#cómo-funciona-por-dentro"><img src="https://img.shields.io/badge/Rust-nativo-d63a1a?style=for-the-badge&logo=rust&logoColor=ffffff" alt="Rust nativo"></a>
-  <a href="#cómo-funciona-por-dentro"><img src="https://img.shields.io/badge/Tamaño-1.72%20MB-2c6a3a?style=for-the-badge" alt="Ejecutable de 1.72 MB"></a>
+  <a href="#cómo-funciona-por-dentro"><img src="https://img.shields.io/badge/Tamaño-1.73%20MB-2c6a3a?style=for-the-badge" alt="Ejecutable de 1.73 MB"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-MIT-15130f?style=for-the-badge" alt="Licencia MIT"></a>
 </p>
 
@@ -146,6 +146,7 @@ Cierra la ventana negra de consola o pulsa `Ctrl+C` en ella. También puedes cer
 - **Limpieza guiada**: detecta temporales, cachés, instaladores viejos, volcados de errores y restos de actualizaciones. Los agrupa con su tamaño y puedes tirar un grupo entero a la Papelera con opción de deshacer.
 - **Filtros y vista «Grandes y viejos»**: filtra la lista por tipo, tamaño mínimo y antigüedad, o pulsa **Grandes y viejos** para ver los archivos de 50 MB o más sin tocar durante más de un año.
 - **Deshacer de la sesión con restauración real**: todo lo que tiras en la sesión aparece en la lista **Tirados hace poco**. Puedes devolver cualquier archivo o carpeta a su carpeta original desde la Papelera con **Restaurar**, **Restaurar todo** o la tecla `Z`.
+- **Modo meta «liberar X GB»**: fija cuánto quieres liberar (escribe los GB o pulsa 1, 5 o 10 GB) y sigue una barra de progreso con lo tirado en la sesión, también desde duplicados y limpieza guiada. Al llegar a la meta FileToss te avisa.
 - **Ajustes con 9 temas**: botón **Ajustes** en la barra superior para elegir entre Papel, Medianoche, Terminal, Sakura, Bosque, Océano, Atardecer, Arcade y Mono. Cada tema tiene su propia paleta, tipografía y formas; la elección se guarda en el dispositivo.
 - **Interfaz en inglés y español**: selector **EN | ES** en la barra superior y en Ajustes, detección automática del idioma del navegador y preferencia guardada.
 - **Tamaño real de cada carpeta**, ordenado de mayor a menor, con contadores de archivos y bytes en directo.
@@ -155,7 +156,7 @@ Cierra la ventana negra de consola o pulsa `Ctrl+C` en ella. También puedes cer
 - **Detección de archivos en la nube** (OneDrive y similares) para no confundir espacio real con espacio disponible solo en internet.
 - **Teléfonos Android por USB** con escaneo progresivo y carpetas ocultas incluidas.
 - **Funciona sin conexión**: no hay peticiones externas, ni CDN, ni telemetría.
-- **Ejecutable único y ligero**: un solo archivo (el `.exe` de Windows pesa **1.72 MB**) con la interfaz, el icono y las fuentes incluidas.
+- **Ejecutable único y ligero**: un solo archivo (el `.exe` de Windows pesa **1.73 MB**) con la interfaz, el icono y las fuentes incluidas.
 
 ---
 
@@ -197,7 +198,7 @@ Pruebas con la caché en caliente en Windows 10/11, mediana de 3 ejecuciones:
 - **Integración nativa:** en Windows usa la API de Windows (`SHFileOperationW`, `SHQueryRecycleBinW`, `GetDiskFreeSpaceExW`, `ShellExecuteW` y **Windows Portable Devices (WPD/MTP)** para teléfonos). En Linux usa la especificación de la Papelera de escritorio (`.trashinfo`), `df` y `xdg-open`. En macOS usa `~/.Trash` y `open`.
 - **Servidor local:** **Tokio** (2 hilos de trabajo) + **Axum**. Los archivos grandes se transmiten en streaming con control de flujo, no se copian enteros a memoria, y se admite `Range` para audio, video y PDF.
 - **Dependencias ligeras:** el lector de ZIP/ZIP64 es propio, la tabla de tipos MIME es fija, los recursos web se incrustan con `include_bytes!` y las fuentes son solo latinas.
-- **Ejecutable pequeño:** `lto = "fat"`, una unidad de compilación, `panic = "abort"` y `strip = true`. Resultado: **1,72 MB**.
+- **Ejecutable pequeño:** `lto = "fat"`, una unidad de compilación, `panic = "abort"` y `strip = true`. Resultado: **1,73 MB**.
 - **Reglas del producto:** borrado gratuito e ilimitado, sin cuentas ni licencias, protección de rutas del sistema, detección de archivos en la nube y borrado a la Papelera.
 
 ### Privacidad y seguridad
@@ -215,7 +216,7 @@ Pruebas con la caché en caliente en Windows 10/11, mediana de 3 ejecuciones:
 ```text
 FileToss/
 ├─ dist/
-│  └─ FileToss.exe         Ejecutable de Windows listo para usar (1,72 MB)
+│  └─ FileToss.exe         Ejecutable de Windows listo para usar (1,73 MB)
 ├─ assets/
 │  └─ icon.png             Icono de la aplicación
 ├─ static/                 Interfaz web incrustada en el ejecutable
@@ -290,7 +291,7 @@ dist\FileToss.exe --no-browser
 cargo test
 ```
 
-Incluye **11 pruebas unitarias** (rangos HTTP, seguridad de rutas, escáner y lector ZIP/ZIP64). Además, una ejecución automatizada en Chrome comprueba la interfaz en inglés y español, el escaneo real y la vista de resultados.
+Incluye **17 pruebas unitarias** (rangos HTTP, seguridad de rutas, escáner y lector ZIP/ZIP64). Además, una ejecución automatizada en Chrome comprueba la interfaz en inglés y español, el escaneo real y la vista de resultados.
 
 ---
 
