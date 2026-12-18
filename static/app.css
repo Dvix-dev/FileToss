@@ -639,6 +639,23 @@ kbd {
 .freed { display: flex; justify-content: flex-end; align-items: baseline; gap: 12px; flex: none; }
 .freed .label { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
 .freed .value { font-family: var(--display); font-weight: 900; font-size: 30px; color: var(--red); }
+.goal-box { display: flex; flex-direction: column; gap: 6px; flex: none; margin-top: 4px; }
+.goal-form { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; font-family: var(--mono); font-size: 11px; }
+.goal-label { text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.goal-form input {
+  width: 66px; padding: 3px 7px; font-family: var(--mono); font-size: 12px;
+  background: var(--input); color: var(--ink); border: 1.5px solid var(--ink); border-radius: var(--btn-radius);
+}
+.goal-form input:focus { outline: none; background: var(--input-focus); border-color: var(--red); }
+.goal-form .tiny { padding: 3px 7px; font-size: 10px; border-width: 1.5px; white-space: nowrap; }
+.goal-unit { color: var(--muted); }
+.goal-box .hidden { display: none; }
+.goal-meter { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.goal-track { flex: 1; height: 8px; border: 1.5px solid var(--ink); background: var(--paper); overflow: hidden; border-radius: var(--key-radius); }
+.goal-track i { display: block; height: 100%; width: 0; background: var(--red); transition: width .25s; }
+.goal-box.reached .goal-track i { background: var(--green); }
+.goal-box.reached .goal-text { color: var(--green); font-weight: 600; }
+.goal-text { white-space: nowrap; }
 .deck { flex: 1; position: relative; min-height: 0; margin: 10px 0 16px; }
 
 .card {

@@ -236,6 +236,13 @@ const I18N = {
     toastRestored: "Restored: <b>{name}</b>",
     toastRestoreFailed: "Couldn't restore {name}: {message}",
     toastRestoreAllDone: "Restored {n} items to their original folders.",
+    goalLabel: "Free",
+    goalSet: "Set goal",
+    goalClear: "Clear",
+    goalReached: "Goal reached!",
+    goalProgress: "{done} of {goal}",
+    toastGoalDone: "<b>Goal reached!</b> You freed {size} this session. Empty the Recycle Bin to free the space.",
+    goalInvalid: "Type a number of GB, for example 5",
   },
   es: {
     docTitle: "FileToss - Encuentra lo que llena tu PC",
@@ -464,6 +471,13 @@ const I18N = {
     toastRestored: "Restaurado: <b>{name}</b>",
     toastRestoreFailed: "No se pudo restaurar {name}: {message}",
     toastRestoreAllDone: "Restaurados {n} elementos a sus carpetas originales.",
+    goalLabel: "Liberar",
+    goalSet: "Fijar meta",
+    goalClear: "Quitar",
+    goalReached: "¡Meta cumplida!",
+    goalProgress: "{done} de {goal}",
+    toastGoalDone: "<b>¡Meta cumplida!</b> Has liberado {size} en esta sesión. Vacía la Papelera para liberar el espacio.",
+    goalInvalid: "Escribe un número de GB, por ejemplo 5",
   },
 };
 
@@ -681,6 +695,8 @@ const S = {
   history: [],               // local items binned this session, newest last
   restoreBusy: false,
   freed: { pc: 0, phone: 0 },
+  goal: 0,                   // goal in bytes for "free X GB" mode (0 = off)
+  goalHit: false,
   polling: null,
   previewToken: 0,
   info: null,
@@ -840,6 +856,7 @@ function applyLanguage(lang) {
   }
   if (!$("#clean").classList.contains("hidden") && S.clean) renderClean();
   renderSession();
+  renderGoal();
   if (!$("#scanning").classList.contains("hidden") && S.scanStatus) {
     $("#scanFiles").textContent = t("scanFilesLive", { files: num(S.scanStatus.files), secs: S.scanStatus.elapsed.toFixed(1) });
   }
@@ -1061,6 +1078,7 @@ function renderLedger() {
   $("#btnBin").innerHTML = onPhone() ? `<kbd>&larr;</kbd> ${LANG === "es" ? "Borrar" : "Delete"}` : t("binBtnHtml");
   $("#freed").textContent = fmt(S.freed[onPhone() ? "phone" : "pc"]);
   $(".freed .label").textContent = onPhone() ? t("freedOnPhone") : t("binnedSession");
+  renderGoal();
   document.querySelectorAll(".mode").forEach((b) => b.classList.toggle("on", b.dataset.mode === S.mode));
   const left = list.filter((it) => !isPending(it) && !isKept(it) && (it.size > 0 || it.pending)).length;
   $("#remaining").textContent = t("toJudge", { n: left });
@@ -1205,6 +1223,58 @@ function flash(btn) {
   setTimeout(() => btn.classList.remove("hit"), 140);
 }
 
+/* ---------------- goal mode ---------------- */
+
+function setGoal(bytes) {
+  S.goal = Math.max(0, Math.round(bytes || 0));
+  S.goalHit = S.goal > 0 && S.freed.pc >= S.goal;
+  const input = $("#goalInput");
+  if (input && S.goal > 0) input.value = String(Math.round((S.goal / 1024 ** 3) * 100) / 100);
+  renderGoal();
+}
+
+function renderGoal() {
+  const box = $("#goalBox");
+  if (!box) return;
+  const goal = S.goal;
+  const done = S.freed.pc;
+  const clearBtn = $("#goalClear");
+  const meter = $("#goalMeter");
+  if (clearBtn) clearBtn.classList.toggle("hidden", !goal);
+  if (meter) meter.classList.toggle("hidden", !goal);
+  box.classList.toggle("has-goal", !!goal);
+  if (!goal) return;
+  const pct = Math.min(100, (done / goal) * 100);
+  const reached = done >= goal;
+  $("#goalFill").style.width = pct.toFixed(1) + "%";
+  box.classList.toggle("reached", reached);
+  $("#goalText").textContent = reached
+    ? `${t("goalReached")} \u00b7 ${fmt(done)}`
+    : `${t("goalProgress", { done: fmt(done), goal: fmt(goal) })} \u00b7 ${pct.toFixed(0)}%`;
+}
+
+function addFreed(bytes, phone = false) {
+  if (!bytes) return;
+  if (phone) { S.freed.phone += bytes; return; }
+  S.freed.pc += bytes;
+  if (S.goal > 0 && !S.goalHit && S.freed.pc >= S.goal) {
+    S.goalHit = true;
+    toast(t("toastGoalDone", { size: fmt(S.freed.pc) }), { ms: 6000 });
+  }
+  const freedEl = $("#freed");
+  if (freedEl) freedEl.textContent = fmt(S.freed.pc);
+  renderGoal();
+}
+
+function dropFreed(bytes) {
+  if (!bytes) return;
+  S.freed.pc = Math.max(0, S.freed.pc - bytes);
+  if (S.goal > 0 && S.freed.pc < S.goal) S.goalHit = false;
+  const freedEl = $("#freed");
+  if (freedEl) freedEl.textContent = fmt(S.freed.pc);
+  renderGoal();
+}
+
 /* ---------------- session history ---------------- */
 
 function recordTrash(item) {
@@ -1236,6 +1306,7 @@ async function restoreItem(path) {
   try {
     const res = await api("/api/restore", { path: m.path });
     S.history = S.history.filter((h) => h !== m);
+    dropFreed(m.size || 0);
     if (res.bin) renderBin(res.bin);
     if (res.drives) renderDrives(res.drives, res.phones);
     if (res.bin && !res.bin.items) $("#emptyBin").classList.remove("nudge");
@@ -1263,6 +1334,7 @@ async function restoreAllSession() {
     try {
       const res = await api("/api/restore", { path: h.path });
       ok++;
+      dropFreed(h.size || 0);
       S.history = S.history.filter((x) => x !== h);
       if (res.bin) renderBin(res.bin);
       if (res.drives) renderDrives(res.drives, res.phones);
@@ -1320,7 +1392,7 @@ async function commitBin(k) {
   try {
     const res = await api("/api/trash", { path: p.item.path });
     S.pending.delete(k);
-    S.freed[isPhonePath(p.item.path) ? "phone" : "pc"] += p.item.size;
+    addFreed(p.item.size, isPhonePath(p.item.path));
     recordTrash(p.item);
     if (!isPhonePath(p.item.path)) {
       $("#emptyBin").classList.add("nudge");
@@ -1639,6 +1711,7 @@ async function binSelectedDupes() {
     }
   }
   if (ok) $("#emptyBin").classList.add("nudge");
+  if (movedBytes) addFreed(movedBytes);
   renderDupes();
   if (failed) toast(esc(t("dupesMovedSome", { ok: num(ok), failed: num(failed) })), { ms: 4500 });
   else if (ok) toast(esc(t("dupesMoved", { n: num(ok), size: fmt(movedBytes) })), { ms: 4500 });
@@ -1813,6 +1886,7 @@ async function commitCleanGroup(cat) {
     })
     .filter((gr) => gr.items.length);
   S.clean.total = S.clean.groups.reduce((a, gr) => a + gr.size, 0);
+  if (movedBytes) addFreed(movedBytes);
   if (lastRes) {
     if (lastRes.bin) renderBin(lastRes.bin);
     if (lastRes.drives) renderDrives(lastRes.drives, lastRes.phones);
@@ -2171,6 +2245,9 @@ document.addEventListener("click", (e) => {
     if (v === "all") restoreAllSession(); else restoreItem(v);
     return;
   }
+  const goalPreset = e.target.closest("[data-goal-gb]");
+  if (goalPreset) { setGoal(+goalPreset.dataset.goalGb * 1024 ** 3); return; }
+  if (e.target.closest("#goalClear")) { $("#goalInput").value = ""; setGoal(0); return; }
   const mapSpot = e.target.closest(".map-spot");
   if (mapSpot) { startMapScan(mapSpot.dataset.mapPath); return; }
   const mapCrumb = e.target.closest("[data-map-node]");
@@ -2203,6 +2280,14 @@ $("#fltBigOld").onclick = () => {
   setFilters({ type: "all", size: 52428800, age: 31536000 });
 };
 $("#fltClear").onclick = () => setFilters({ type: "all", size: 0, age: 0 });
+$("#goalForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const raw = String($("#goalInput").value || "").trim().replace(",", ".");
+  const gb = parseFloat(raw);
+  if (!(gb > 0)) return toast(esc(t("goalInvalid")), { err: true });
+  $("#goalInput").blur();
+  setGoal(gb * 1024 ** 3);
+});
 $("#showKept").onchange = (e) => {
   const cur = current();
   S.showKept = e.target.checked;
