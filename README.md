@@ -144,6 +144,7 @@ Cierra la ventana negra de consola o pulsa `Ctrl+C` en ella. También puedes cer
 - **Buscador de archivos duplicados**: analiza una carpeta, agrupa los archivos idénticos por contenido (tamaño y SHA-256) y muestra cuánto espacio puedes liberar. Marcas las copias sobrantes y las tiras a la Papelera; cada grupo conserva siempre al menos una copia.
 - **Mapa de almacenamiento**: vista de bloques tipo WinDirStat que corre en segundo plano, sin frenar el escaneo normal. Los bloques más grandes ocupan más espacio, se colorean por tipo de archivo y puedes hacer clic para acercarte a una carpeta.
 - **Limpieza guiada**: detecta temporales, cachés, instaladores viejos, volcados de errores y restos de actualizaciones. Los agrupa con su tamaño y puedes tirar un grupo entero a la Papelera con opción de deshacer.
+- **Filtros y vista «Grandes y viejos»**: filtra la lista por tipo, tamaño mínimo y antigüedad, o pulsa **Grandes y viejos** para ver los archivos de 50 MB o más sin tocar durante más de un año.
 - **Ajustes con 9 temas**: botón **Ajustes** en la barra superior para elegir entre Papel, Medianoche, Terminal, Sakura, Bosque, Océano, Atardecer, Arcade y Mono. Cada tema tiene su propia paleta, tipografía y formas; la elección se guarda en el dispositivo.
 - **Interfaz en inglés y español**: selector **EN | ES** en la barra superior y en Ajustes, detección automática del idioma del navegador y preferencia guardada.
 - **Tamaño real de cada carpeta**, ordenado de mayor a menor, con contadores de archivos y bytes en directo.
