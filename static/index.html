@@ -64,6 +64,21 @@
     <div class="spots-label" data-i18n="dupesQuick">Quick picks</div>
     <div class="spots" id="dupesSpots"></div>
   </section>
+  <section class="dupes-entry" id="mapEntry">
+    <h2 data-i18n="mapTitle">Storage map</h2>
+    <p class="dupes-lede" data-i18n="mapLede">See a block map of your folders, like WinDirStat. Big blocks hold the most data. Click a folder to zoom in.</p>
+    <form id="mapForm" class="dupes-form">
+      <input id="mapInput" spellcheck="false" autocomplete="off" placeholder="C:\Users\you">
+      <button type="submit" class="solid" data-i18n="mapBtn">Draw the map</button>
+    </form>
+    <div class="spots-label" data-i18n="mapQuick">Quick picks</div>
+    <div class="spots" id="mapSpots"></div>
+  </section>
+  <section class="dupes-entry" id="cleanEntry">
+    <h2 data-i18n="cleanTitle">Guided cleanup</h2>
+    <p class="dupes-lede" data-i18n="cleanLede">Find common junk: temp files, caches, old installers, crash dumps and update leftovers. Review each group and send the whole group to the Recycle Bin.</p>
+    <button type="button" class="solid" id="cleanBtn" data-i18n="cleanBtn">Find junk</button>
+  </section>
   <div id="phoneSection" class="phone-section hidden"></div>
 </main>
 
@@ -157,6 +172,63 @@
       </div>
     </div>
     <div id="dupesGroups" class="dupes-groups"></div>
+  </div>
+</main>
+
+<!-- GUIDED CLEANUP -->
+<main id="clean" class="dupes hidden">
+  <div class="dupes-head">
+    <div>
+      <h1 data-i18n="cleanTitle">Guided cleanup</h1>
+      <p class="dupes-sub" id="cleanSub"></p>
+    </div>
+    <button type="button" class="ghost" id="cleanBack" data-i18n="backHome">Back to start</button>
+  </div>
+  <div id="cleanProgress" class="dupes-progress hidden">
+    <div class="scan-label" data-i18n="cleanScanning">Looking for junk</div>
+    <div class="dupes-counts" id="cleanCounts"></div>
+    <div class="scan-current" id="cleanCurrent"></div>
+    <button type="button" class="ghost" id="cleanCancel" data-i18n="dupesCancel">Cancel</button>
+  </div>
+  <div id="cleanResults" class="hidden">
+    <div class="dupes-summary">
+      <div class="dupes-waste">
+        <span class="label" data-i18n="cleanFound">Junk found</span>
+        <span class="value" id="cleanTotal">0 B</span>
+      </div>
+      <div class="dupes-stats" id="cleanStats"></div>
+      <p class="dupes-legend" data-i18n="cleanLegend">Everything goes to the Recycle Bin. After you press a group button you have a few seconds to undo.</p>
+    </div>
+    <div id="cleanGroups" class="clean-groups"></div>
+  </div>
+</main>
+
+<!-- STORAGE MAP -->
+<main id="map" class="mapview hidden">
+  <div class="map-head">
+    <div>
+      <h1 data-i18n="mapTitle">Storage map</h1>
+      <p class="dupes-sub" id="mapSub"></p>
+    </div>
+    <div class="map-actions">
+      <button type="button" class="ghost" id="mapClean" data-i18n="mapClean">Clean this folder</button>
+      <button type="button" class="ghost" id="mapBack" data-i18n="backHome">Back to start</button>
+    </div>
+  </div>
+  <div id="mapProgress" class="dupes-progress hidden">
+    <div class="scan-label" data-i18n="mapProgress">Mapping folders</div>
+    <div class="scan-root" id="mapProgressRoot"></div>
+    <div class="dupes-counts" id="mapCounts"></div>
+    <div class="scan-current" id="mapCurrent"></div>
+    <button type="button" class="ghost" id="mapCancel" data-i18n="dupesCancel">Cancel</button>
+  </div>
+  <div id="mapResult" class="hidden">
+    <div class="map-bar">
+      <div class="crumbs map-crumbs" id="mapCrumbs"></div>
+      <div class="map-info" id="mapInfo"></div>
+    </div>
+    <div class="map-canvas" id="mapCanvas"></div>
+    <div class="map-legend" id="mapLegend"></div>
   </div>
 </main>
 

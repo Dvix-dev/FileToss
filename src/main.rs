@@ -1,4 +1,5 @@
 mod api;
+mod cleanup;
 mod dupes;
 mod mime;
 mod model;
@@ -12,6 +13,7 @@ mod safety;
 mod scan;
 mod shell;
 mod static_files;
+mod treemap;
 mod util;
 
 use std::io::{IsTerminal, Read, Write};

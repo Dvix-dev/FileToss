@@ -170,6 +170,48 @@ const I18N = {
     dupesMoving: "Moving {n} files to the bin…",
     dupesMoved: "Moved {n} files to the bin. Empty it to free {size}.",
     dupesMovedSome: "Moved {ok} files. {failed} could not be moved.",
+    mapTitle: "Storage map",
+    mapLede: "See a block map of your folders, like WinDirStat. Big blocks hold the most data. Click a folder to zoom in. This runs on its own, so it never blocks the normal scan.",
+    mapBtn: "Draw the map",
+    mapQuick: "Quick picks",
+    mapProgress: "Mapping folders",
+    mapCounts: "{size} · {files} files · {secs}s",
+    mapClean: "Clean this folder",
+    mapTruncated: "showing the biggest blocks only",
+    mapSmall: "small files (under 256 KB)",
+    mapHint: "Click a folder to zoom in. Point at a block to see its size and path.",
+    mapOfTotal: "of the map",
+    cleanTitle: "Guided cleanup",
+    cleanLede: "Find common junk: temp files, caches, old installers, crash dumps and update leftovers. Review each group and send the whole group to the Recycle Bin.",
+    cleanBtn: "Find junk",
+    cleanSub: "Checks Temp, browser and app caches, Downloads, Desktop, Documents, crash dumps and update leftovers.",
+    cleanScanning: "Looking for junk",
+    cleanFound: "Junk found",
+    cleanStats: "{groups} · {items}",
+    cleanGroup1: "group",
+    cleanGroupN: "groups",
+    cleanItem1: "item",
+    cleanItemN: "items",
+    cleanLegend: "Everything goes to the Recycle Bin. After you press a group button you have a few seconds to undo.",
+    cleanGroupSize: "To bin",
+    cleanGroupBtn: "Bin group",
+    cleanUndoBtn: "Undo",
+    cleanEmptyTitle: "No junk found",
+    cleanEmptyHint: "Your computer looks clean in the places FileToss checks.",
+    cleanUndone: "Cancelled: {group}",
+    cleanDone: "Moved to the bin: {items}. Empty it to free {size}.",
+    cleanSomeFailed: "Could not move {failed} of {total} items.",
+    clean_temp: "Temporary files",
+    clean_cache: "Caches",
+    clean_installers: "Old installers",
+    clean_dumps: "Crash dumps",
+    clean_updates: "Update leftovers",
+    cleanDesc_temp: "Files apps leave in the Temp folder.",
+    cleanDesc_cache: "Browser and app caches. Apps rebuild them when needed.",
+    cleanDesc_installers: "Setup files downloaded more than 60 days ago.",
+    cleanDesc_dumps: "Crash reports and memory dumps.",
+    cleanDesc_updates: "Leftovers from Windows updates.",
+    toastCleanBinning: "Binning {group}: <b>{size}</b> ({items}) — <kbd>Z</kbd> to undo",
   },
   es: {
     docTitle: "FileToss - Encuentra lo que llena tu PC",
@@ -332,6 +374,48 @@ const I18N = {
     dupesMoving: "Moviendo {n} archivos a la Papelera…",
     dupesMoved: "Movidos {n} archivos a la Papelera. Vacíala para liberar {size}.",
     dupesMovedSome: "Movidos {ok} archivos. {failed} no se pudieron mover.",
+    mapTitle: "Mapa de almacenamiento",
+    mapLede: "Mira un mapa de bloques de tus carpetas, como WinDirStat. Los bloques grandes ocupan más espacio. Haz clic en una carpeta para acercarte. Funciona por separado, así que no frena el análisis normal.",
+    mapBtn: "Dibujar el mapa",
+    mapQuick: "Accesos rápidos",
+    mapProgress: "Mapeando carpetas",
+    mapCounts: "{size} · {files} archivos · {secs} s",
+    mapClean: "Limpiar esta carpeta",
+    mapTruncated: "se muestran solo los bloques más grandes",
+    mapSmall: "archivos pequeños (menos de 256 KB)",
+    mapHint: "Haz clic en una carpeta para acercarte. Pasa el ratón por un bloque para ver su tamaño y ruta.",
+    mapOfTotal: "del mapa",
+    cleanTitle: "Limpieza guiada",
+    cleanLede: "Encuentra basura habitual: temporales, cachés, instaladores viejos, volcados y restos de actualizaciones. Revisa cada grupo y manda el grupo entero a la Papelera.",
+    cleanBtn: "Buscar basura",
+    cleanSub: "Revisa Temp, cachés de navegadores y apps, Descargas, Escritorio, Documentos, volcados y restos de actualizaciones.",
+    cleanScanning: "Buscando basura",
+    cleanFound: "Basura encontrada",
+    cleanStats: "{groups} · {items}",
+    cleanGroup1: "grupo",
+    cleanGroupN: "grupos",
+    cleanItem1: "elemento",
+    cleanItemN: "elementos",
+    cleanLegend: "Todo va a la Papelera. Después de pulsar el botón de un grupo tienes unos segundos para deshacer.",
+    cleanGroupSize: "A tirar",
+    cleanGroupBtn: "Tirar grupo",
+    cleanUndoBtn: "Deshacer",
+    cleanEmptyTitle: "No se encontró basura",
+    cleanEmptyHint: "Tu equipo se ve limpio en los sitios que revisa FileToss.",
+    cleanUndone: "Cancelado: {group}",
+    cleanDone: "A la Papelera: {items}. Vacíala para liberar {size}.",
+    cleanSomeFailed: "No se pudieron mover {failed} de {total} elementos.",
+    clean_temp: "Archivos temporales",
+    clean_cache: "Cachés",
+    clean_installers: "Instaladores viejos",
+    clean_dumps: "Volcados de errores",
+    clean_updates: "Restos de actualizaciones",
+    cleanDesc_temp: "Archivos que las apps dejan en la carpeta Temp.",
+    cleanDesc_cache: "Cachés de navegadores y apps. Las apps las reconstruyen cuando hace falta.",
+    cleanDesc_installers: "Instaladores descargados hace más de 60 días.",
+    cleanDesc_dumps: "Informes de errores y volcados de memoria.",
+    cleanDesc_updates: "Restos de las actualizaciones de Windows.",
+    toastCleanBinning: "Tirando {group}: <b>{size}</b> ({items}) — <kbd>Z</kbd> para deshacer",
   },
 };
 
@@ -466,6 +550,7 @@ const SERVER_ES = {
   "App data: deleting can reset or break that app (game downloads in 'obb' will re-download).": "Datos de app: borrar puede reiniciar o romper esa app (las descargas de juegos en 'obb' se volverán a descargar).",
   "That folder doesn't exist.": "Esa carpeta no existe.",
   "Duplicate search works on folders on this PC.": "La búsqueda de duplicados funciona con carpetas de este PC.",
+  "The storage map works on folders on this PC.": "El mapa de almacenamiento funciona con carpetas de este PC.",
   "not found": "No encontrado.",
   "Invalid JSON body.": "Cuerpo JSON no válido.",
   "Already gone.": "Ya no existe.",
@@ -554,6 +639,15 @@ const S = {
   dupePoll: null,
   dupStatus: null,
   dupRoot: "",
+  map: null,
+  mapPoll: null,
+  mapRoot: "",
+  mapStack: [],
+  mapHover: null,
+  clean: null,
+  cleanPoll: null,
+  cleanPending: null,
+  cleanBusy: false,
 };
 
 const isPhonePath = (p) => p.toLowerCase().startsWith("mtp:");
@@ -655,6 +749,7 @@ function renderStartInfo() {
   $("#driveSpots").innerHTML = info.drives.map((d, i) =>
     `<button class="spot" style="animation-delay:${(info.spots.length + i) * 35}ms" data-path="${esc(d.path)}">${esc(d.path)}<small>${esc(t("usedSize", { size: fmt(d.used) }))}</small></button>`).join("");
   renderDupesSpots();
+  renderMapSpots();
 }
 
 async function loadInfo() {
@@ -685,6 +780,11 @@ function applyLanguage(lang) {
     else if (S.dupStatus) renderDupesProgress(S.dupStatus);
     else if (S.dupRoot) $("#dupesSub").textContent = S.dupRoot;
   }
+  if (!$("#map").classList.contains("hidden")) {
+    if (S.map && S.mapStack.length) renderMap();
+    else if (S.mapRoot) $("#mapSub").textContent = S.mapRoot;
+  }
+  if (!$("#clean").classList.contains("hidden") && S.clean) renderClean();
   if (!$("#scanning").classList.contains("hidden") && S.scanStatus) {
     $("#scanFiles").textContent = t("scanFilesLive", { files: num(S.scanStatus.files), secs: S.scanStatus.elapsed.toFixed(1) });
   }
@@ -693,7 +793,7 @@ function applyLanguage(lang) {
 /* ---------------- scanning ---------------- */
 
 function show(view) {
-  for (const v of ["start", "scanning", "work", "settings", "dupes"]) $("#" + v).classList.toggle("hidden", v !== view);
+  for (const v of ["start", "scanning", "work", "settings", "dupes", "map", "clean"]) $("#" + v).classList.toggle("hidden", v !== view);
   const sb = $("#settingsBtn");
   if (sb) {
     const on = view === "settings";
@@ -1368,6 +1468,442 @@ async function binSelectedDupes() {
   else if (ok) toast(esc(t("dupesMoved", { n: num(ok), size: fmt(movedBytes) })), { ms: 4500 });
 }
 
+/* ---------------- guided cleanup ---------------- */
+
+const CLEAN_BADGES = { temp: "TMP", cache: "CAC", installers: "INS", dumps: "DMP", updates: "UPD" };
+
+const cleanCount = (n, one, many) => `${num(n)} ${t(n === 1 ? one : many)}`;
+
+function clearCleanPending() {
+  const p = S.cleanPending;
+  if (!p) return null;
+  clearTimeout(p.timer);
+  p.toast.remove();
+  S.cleanPending = null;
+  return p;
+}
+
+function stopCleanup() {
+  if (S.cleanPoll) {
+    clearInterval(S.cleanPoll);
+    S.cleanPoll = null;
+    api("/api/cleanup/cancel", {}).catch(() => {});
+  }
+  clearCleanPending();
+}
+
+async function startCleanupScan() {
+  pauseMedia();
+  stopDupes();
+  stopMap();
+  stopCleanup();
+  try {
+    await api("/api/cleanup", {});
+  } catch (e) {
+    return toast(esc(trServer(e.message)), { err: true });
+  }
+  S.clean = null;
+  S.cleanBusy = false;
+  show("clean");
+  $("#cleanSub").textContent = t("cleanSub");
+  $("#cleanResults").classList.add("hidden");
+  $("#cleanProgress").classList.remove("hidden");
+  $("#cleanCounts").textContent = "";
+  $("#cleanCurrent").textContent = "";
+  const tick = async () => {
+    const st = await api("/api/cleanup/status").catch(() => null);
+    if (!st || st.idle) return;
+    if (!st.done) {
+      $("#cleanCounts").textContent = t("scanFilesLive", { files: num(st.files), secs: st.elapsed.toFixed(1) });
+      $("#cleanCurrent").textContent = st.current || "";
+      return;
+    }
+    clearInterval(S.cleanPoll);
+    S.cleanPoll = null;
+    if (st.error) {
+      if (!/cancelled|cancelado/i.test(st.error)) toast(esc(trServer(st.error)), { err: true });
+      show("start");
+      return;
+    }
+    if (st.result) {
+      S.clean = st.result;
+      $("#cleanProgress").classList.add("hidden");
+      $("#cleanResults").classList.remove("hidden");
+      renderClean();
+    }
+  };
+  S.cleanPoll = setInterval(tick, 300);
+  tick();
+}
+
+function cleanGroupByCat(cat) {
+  return S.clean ? S.clean.groups.find((g) => g.category === cat) : null;
+}
+
+function renderClean() {
+  const r = S.clean;
+  if (!r) return;
+  $("#cleanSub").textContent = t("cleanSub");
+  const items = r.groups.reduce((a, g) => a + g.count, 0);
+  $("#cleanTotal").textContent = fmt(r.total);
+  $("#cleanStats").textContent = t("cleanStats", {
+    groups: cleanCount(r.groups.length, "cleanGroup1", "cleanGroupN"),
+    items: cleanCount(items, "cleanItem1", "cleanItemN"),
+  });
+  const box = $("#cleanGroups");
+  if (!r.groups.length) {
+    box.innerHTML = `<div class="dupes-empty"><h2>${esc(t("cleanEmptyTitle"))}</h2><p>${esc(t("cleanEmptyHint"))}</p></div>`;
+    return;
+  }
+  box.innerHTML = r.groups.map((g) => {
+    const cat = g.category;
+    const pending = S.cleanPending && S.cleanPending.cat === cat;
+    const rows = g.items.map((it) =>
+      `<li><span class="clean-item-name">${it.dir ? esc(t("dirTag")) + " " : ""}${esc(it.name)}</span><span class="clean-item-size">${fmt(it.size)}</span></li>`).join("");
+    return `<article class="dupe-group clean-group${pending ? " pending" : ""}">
+      <header class="dupe-group-head">
+        <div class="dupe-badge">${esc(CLEAN_BADGES[cat] || "")}</div>
+        <div class="dupe-group-title">
+          <div class="dupe-group-name">${esc(t("clean_" + cat))}</div>
+          <div class="dupe-group-meta">${esc(t("cleanDesc_" + cat))} · ${esc(cleanCount(g.count, "cleanItem1", "cleanItemN"))}</div>
+        </div>
+        <div class="dupe-group-waste"><span>${esc(t("cleanGroupSize"))}</span><b>${fmt(g.size)}</b></div>
+      </header>
+      <div class="clean-group-body">
+        <ul class="clean-items">${rows}</ul>
+        <div class="clean-group-actions">
+          <button type="button" class="solid clean-bin${pending ? " undo" : ""}" data-clean-cat="${esc(cat)}"${S.cleanBusy ? " disabled" : ""}>${esc(t(pending ? "cleanUndoBtn" : "cleanGroupBtn"))}</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function cleanBinGroup(cat) {
+  if (S.cleanBusy) return;
+  if (S.cleanPending) {
+    if (S.cleanPending.cat === cat) undoCleanPending();
+    return;
+  }
+  const g = cleanGroupByCat(cat);
+  if (!g) return;
+  const tst = toast(t("toastCleanBinning", {
+    group: esc(t("clean_" + cat)),
+    size: fmt(g.size),
+    items: esc(cleanCount(g.count, "cleanItem1", "cleanItemN")),
+  }), { ms: BIN_DELAY, timer: BIN_DELAY });
+  const timer = setTimeout(() => commitCleanGroup(cat), BIN_DELAY);
+  S.cleanPending = { cat, timer, toast: tst };
+  renderClean();
+}
+
+function undoCleanPending() {
+  const p = clearCleanPending();
+  if (!p) return;
+  toast(esc(t("cleanUndone", { group: t("clean_" + p.cat) })), { ms: 1800 });
+  renderClean();
+}
+
+async function commitCleanGroup(cat) {
+  const g = cleanGroupByCat(cat);
+  S.cleanPending = null;
+  if (!g || !S.clean) {
+    renderClean();
+    return;
+  }
+  S.cleanBusy = true;
+  renderClean();
+  let ok = 0, failed = 0, movedBytes = 0, lastRes = null;
+  const done = new Set();
+  for (const it of g.items) {
+    try {
+      const res = await api("/api/trash", { path: it.path });
+      ok++;
+      movedBytes += it.size;
+      done.add(it.path);
+      lastRes = res;
+    } catch (e) {
+      failed++;
+    }
+  }
+  S.cleanBusy = false;
+  if (!S.clean) return;
+  S.clean.groups = S.clean.groups
+    .map((gr) => {
+      if (gr.category !== cat) return gr;
+      const items = gr.items.filter((it) => !done.has(it.path));
+      return { ...gr, items, count: items.length, size: items.reduce((a, i) => a + i.size, 0) };
+    })
+    .filter((gr) => gr.items.length);
+  S.clean.total = S.clean.groups.reduce((a, gr) => a + gr.size, 0);
+  if (lastRes) {
+    if (lastRes.bin) renderBin(lastRes.bin);
+    if (lastRes.drives) renderDrives(lastRes.drives, lastRes.phones);
+    if (ok) $("#emptyBin").classList.add("nudge");
+  }
+  renderClean();
+  if (failed) {
+    toast(esc(t("cleanSomeFailed", { failed: num(failed), total: num(ok + failed) })), { err: true, ms: 5000 });
+  } else if (ok) {
+    const moved = cleanCount(ok, "cleanItem1", "cleanItemN");
+    toast(esc(t("cleanDone", { items: moved, size: fmt(movedBytes) })), { ms: 4500 });
+  }
+}
+
+/* ---------------- storage map ---------------- */
+
+const EXT_HUES = {
+  mp4: 6, mkv: 6, mov: 6, avi: 6, webm: 6, m4v: 6,
+  jpg: 32, jpeg: 32, png: 32, gif: 32, webp: 32, bmp: 32, svg: 32, ico: 32, heic: 32,
+  mp3: 150, wav: 150, flac: 150, m4a: 150, aac: 150, ogg: 150,
+  zip: 205, rar: 205, "7z": 205, tar: 205, gz: 205, iso: 205,
+  exe: 265, msi: 265, dll: 265, bat: 265,
+  pdf: 320, epub: 320, doc: 230, docx: 230, odt: 230,
+  xls: 120, xlsx: 120, csv: 120, ppt: 280, pptx: 280,
+  txt: 220, md: 220, js: 50, ts: 50, rs: 50, py: 50, json: 50, html: 50, css: 50,
+};
+
+function hashHue(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h % 360;
+}
+
+function cellColor(node) {
+  if (node.dir) return "";
+  if (node.small) return "hsl(30 6% 52%)";
+  const e = (node.ext || "").toLowerCase();
+  if (!e) return "hsl(210 12% 50%)";
+  const hue = Object.prototype.hasOwnProperty.call(EXT_HUES, e) ? EXT_HUES[e] : hashHue(e);
+  return `hsl(${hue} 52% 48%)`;
+}
+
+function renderMapSpots() {
+  const info = S.info;
+  if (!info) return;
+  $("#mapInput").placeholder = info.home;
+  $("#mapSpots").innerHTML = info.spots.map((s, i) =>
+    `<button type="button" class="spot map-spot" style="animation-delay:${i * 35}ms" data-map-path="${esc(s.path)}">${esc(spotLabel(s.label))}<small>${esc(s.path)}</small></button>`).join("");
+}
+
+function stopMap() {
+  if (S.mapPoll) {
+    clearInterval(S.mapPoll);
+    S.mapPoll = null;
+    api("/api/treemap/cancel", {}).catch(() => {});
+  }
+}
+
+async function startMapScan(path) {
+  try {
+    await api("/api/treemap", { path });
+  } catch (e) {
+    return toast(esc(trServer(e.message)), { err: true });
+  }
+  pauseMedia();
+  stopDupes();
+  clearInterval(S.mapPoll);
+  S.map = null;
+  S.mapStack = [];
+  S.mapHover = null;
+  S.mapRoot = path;
+  show("map");
+  $("#mapSub").textContent = path;
+  $("#mapResult").classList.add("hidden");
+  $("#mapProgress").classList.remove("hidden");
+  $("#mapProgressRoot").textContent = path;
+  $("#mapCounts").textContent = "";
+  $("#mapCurrent").textContent = "";
+  $("#mapInfo").textContent = "";
+  const tick = async () => {
+    const st = await api("/api/treemap/status").catch(() => null);
+    if (!st || st.idle) return;
+    if (!st.done) {
+      $("#mapCounts").textContent = t("mapCounts", { size: fmt(st.bytes), files: num(st.files), secs: st.elapsed.toFixed(1) });
+      $("#mapCurrent").textContent = st.current || "";
+      return;
+    }
+    clearInterval(S.mapPoll);
+    S.mapPoll = null;
+    if (st.error) {
+      if (!/cancelled|cancelado/i.test(st.error)) toast(esc(trServer(st.error)), { err: true });
+      show("start");
+      return;
+    }
+    if (st.result) {
+      S.map = st.result;
+      S.mapStack = [st.result.tree];
+      $("#mapProgress").classList.add("hidden");
+      $("#mapResult").classList.remove("hidden");
+      renderMap();
+    }
+  };
+  S.mapPoll = setInterval(tick, 300);
+  tick();
+}
+
+function mapWorst(row, sum, side) {
+  const s2 = sum * sum;
+  const side2 = side * side;
+  let max = 0, min = Infinity;
+  for (const a of row) {
+    if (a.area > max) max = a.area;
+    if (a.area < min) min = a.area;
+  }
+  if (min <= 0) return Infinity;
+  return Math.max((side2 * max) / s2, s2 / (side2 * min));
+}
+
+// Squarified treemap layout: turns weighted nodes into rectangles.
+function layoutRects(nodes, x, y, w, h) {
+  const items = nodes.filter((n) => n.size > 0).sort((a, b) => b.size - a.size);
+  const total = items.reduce((a, n) => a + n.size, 0);
+  if (!total || w <= 0 || h <= 0) return [];
+  const scale = (w * h) / total;
+  const areas = items.map((n) => ({ node: n, area: n.size * scale }));
+  const out = [];
+  let rx = x, ry = y, rw = w, rh = h, i = 0;
+  while (i < areas.length && rw > 0.05 && rh > 0.05) {
+    const side = Math.min(rw, rh);
+    let row = [areas[i]];
+    let sum = areas[i].area;
+    i++;
+    while (i < areas.length) {
+      const worstNow = mapWorst(row, sum, side);
+      const next = areas[i];
+      const nextRow = row.concat(next);
+      const nextSum = sum + next.area;
+      if (mapWorst(nextRow, nextSum, side) > worstNow) break;
+      row = nextRow;
+      sum = nextSum;
+      i++;
+    }
+    if (rw >= rh) {
+      const colW = sum / rh;
+      let cy = ry;
+      for (const a of row) {
+        const ah = a.area / colW;
+        out.push({ node: a.node, x: rx, y: cy, w: colW, h: ah });
+        cy += ah;
+      }
+      rx += colW;
+      rw -= colW;
+    } else {
+      const rowH = sum / rw;
+      let cx = rx;
+      for (const a of row) {
+        const aw = a.area / rowH;
+        out.push({ node: a.node, x: cx, y: ry, w: aw, h: rowH });
+        cx += aw;
+      }
+      ry += rowH;
+      rh -= rowH;
+    }
+  }
+  return out;
+}
+
+function mapNodeName(node) {
+  return node.small ? t("mapSmall") : node.name;
+}
+
+function buildMapCells(parent, nodes, x, y, w, h, depth) {
+  const rects = layoutRects(nodes, x, y, w, h);
+  for (const r of rects) {
+    if (r.w < 0.6 || r.h < 0.6) continue;
+    const node = r.node;
+    const el = document.createElement("div");
+    el.className = "map-cell" + (node.dir ? " dir" : "");
+    el.style.cssText = `left:${r.x.toFixed(2)}px;top:${r.y.toFixed(2)}px;width:${r.w.toFixed(2)}px;height:${r.h.toFixed(2)}px`;
+    const color = cellColor(node);
+    if (color) el.style.background = color;
+    el._node = node;
+    const label = () => {
+      const s = document.createElement("span");
+      s.className = "map-label";
+      s.textContent = node.name;
+      el.appendChild(s);
+    };
+    const kids = node.dir && node.children && node.children.length ? node.children : null;
+    if (node.dir && kids && r.w > 30 && r.h > 26 && depth < 12) {
+      label();
+      const iw = r.w - 2, ih = r.h - 15;
+      if (iw > 6 && ih > 6) {
+        const inner = document.createElement("div");
+        inner.className = "map-inner";
+        inner.style.cssText = `left:1px;top:14px;width:${iw.toFixed(2)}px;height:${ih.toFixed(2)}px`;
+        el.appendChild(inner);
+        buildMapCells(inner, kids, 0, 0, iw, ih, depth + 1);
+      }
+    } else if (node.dir && !kids && r.w > 26 && r.h > 16) {
+      label();
+    } else if (!node.dir && !node.small && r.w > 46 && r.h > 18) {
+      label();
+    }
+    parent.appendChild(el);
+  }
+}
+
+function mapCurrentNode() {
+  return S.mapStack.length ? S.mapStack[S.mapStack.length - 1] : null;
+}
+
+function renderMapInfo() {
+  const r = S.map, node = mapCurrentNode();
+  if (!r || !node) return;
+  const pct = r.total ? (node.size / r.total) * 100 : 0;
+  const pctTxt = pct >= 0.1 ? pct.toFixed(1) + "%" : "<0.1%";
+  $("#mapInfo").innerHTML = `<b>${esc(mapNodeName(node))}</b> \u00b7 ${fmt(node.size)} \u00b7 ${pctTxt} ${esc(t("mapOfTotal"))} \u2014 ${esc(t("mapHint"))}`;
+}
+
+function renderMapCrumbs() {
+  const stack = S.mapStack;
+  $("#mapCrumbs").innerHTML = stack.map((n, i) =>
+    `<button type="button" data-map-node="${i}" class="${i === stack.length - 1 ? "cur" : ""}">${esc(n.name || n.path)}</button>`).join('<span class="sep">\u203a</span>');
+}
+
+function renderMapLegend(node) {
+  const totals = new Map();
+  let small = 0;
+  const visit = (n) => {
+    if (n.dir) {
+      for (const c of n.children || []) visit(c);
+      return;
+    }
+    if (n.small) { small += n.size; return; }
+    const e = (n.ext || "").toUpperCase() || t("fileWord");
+    totals.set(e, (totals.get(e) || 0) + n.size);
+  };
+  visit(node);
+  const top = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const items = top.map(([e]) =>
+    `<span><i style="background:${cellColor({ dir: false, ext: e.toLowerCase(), small: false })}"></i>${esc(e)} <span class="dim">${fmt(totals.get(e))}</span></span>`);
+  if (small > 0) items.push(`<span><i style="background:${cellColor({ dir: false, small: true })}"></i>${esc(t("mapSmall"))} <span class="dim">${fmt(small)}</span></span>`);
+  $("#mapLegend").innerHTML = items.join("");
+}
+
+function renderMap() {
+  const r = S.map;
+  const node = mapCurrentNode();
+  const canvas = $("#mapCanvas");
+  if (!r || !node) return;
+  $("#mapSub").textContent = r.root + (r.truncated ? " \u00b7 " + t("mapTruncated") : "");
+  renderMapCrumbs();
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.innerHTML = "";
+  if (!node.children || !node.children.length) {
+    const empty = document.createElement("div");
+    empty.className = "map-empty";
+    empty.textContent = t("nothingInside");
+    canvas.appendChild(empty);
+  } else {
+    buildMapCells(canvas, node.children, 0, 0, w, h, 0);
+  }
+  renderMapLegend(node);
+  S.mapHover = null;
+  renderMapInfo();
+}
+
 /* ---------------- wiring ---------------- */
 
 document.addEventListener("keydown", (e) => {
@@ -1383,6 +1919,24 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (S.dupePoll) cancelDupesScan();
       else show("start");
+    }
+    return;
+  }
+  if (!$("#map").classList.contains("hidden")) {
+    if (e.key === "Escape") {
+      if (S.mapPoll) { stopMap(); show("start"); }
+      else if (S.mapStack.length > 1) { S.mapStack.pop(); renderMap(); }
+      else show("start");
+    }
+    return;
+  }
+  if (!$("#clean").classList.contains("hidden")) {
+    if (e.key === "Escape") {
+      stopCleanup();
+      show("start");
+    } else if (e.key.toLowerCase() === "z" && S.cleanPending) {
+      e.preventDefault();
+      undoCleanPending();
     }
     return;
   }
@@ -1432,6 +1986,12 @@ document.addEventListener("click", (e) => {
   if (openFolder) { openDir(); return; }
   const dupeSpot = e.target.closest(".dupe-spot");
   if (dupeSpot) { startDupesScan(dupeSpot.dataset.dupesPath); return; }
+  const cleanBin = e.target.closest("[data-clean-cat]");
+  if (cleanBin) { cleanBinGroup(cleanBin.dataset.cleanCat); return; }
+  const mapSpot = e.target.closest(".map-spot");
+  if (mapSpot) { startMapScan(mapSpot.dataset.mapPath); return; }
+  const mapCrumb = e.target.closest("[data-map-node]");
+  if (mapCrumb) { S.mapStack = S.mapStack.slice(0, +mapCrumb.dataset.mapNode + 1); renderMap(); return; }
   const spot = e.target.closest(".spot, .crumbs button");
   if (spot) return scan(spot.dataset.path);
   const row = e.target.closest(".r");
@@ -1457,6 +2017,8 @@ $("#settingsBtn").onclick = () => {
   if (!$("#settings").classList.contains("hidden")) { show("start"); return; }
   if (S.polling) { clearInterval(S.polling); S.polling = null; S.scanStatus = null; api("/api/scan/cancel", {}); }
   stopDupes();
+  stopMap();
+  stopCleanup();
   pauseMedia();
   show("settings");
   renderSettings();
@@ -1465,6 +2027,8 @@ $("#settingsBack").onclick = () => show("start");
 $("#homeBtn").onclick = () => {
   if (S.polling) { clearInterval(S.polling); S.polling = null; S.scanStatus = null; api("/api/scan/cancel", {}); }
   stopDupes();
+  stopMap();
+  stopCleanup();
   pauseMedia();
   show("start");
   loadInfo();
@@ -1498,6 +2062,60 @@ $("#dupesSelectNone").onclick = () => {
   updateDupeSummary();
 };
 $("#dupesBinBtn").onclick = binSelectedDupes;
+$("#mapForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("#mapInput").value.trim().replace(/^"|"$/g, "");
+  if (v) { $("#mapInput").blur(); startMapScan(v); }
+});
+$("#cleanBtn").onclick = startCleanupScan;
+$("#cleanBack").onclick = () => { stopCleanup(); show("start"); };
+$("#cleanCancel").onclick = () => { stopCleanup(); show("start"); };
+$("#mapBack").onclick = () => { stopMap(); show("start"); };
+$("#mapCancel").onclick = () => { stopMap(); show("start"); };
+$("#mapClean").onclick = () => {
+  const r = S.map;
+  if (!r) return;
+  stopMap();
+  scan(r.root);
+};
+$("#mapCanvas").addEventListener("mousemove", (e) => {
+  const cell = e.target.closest(".map-cell");
+  if (!cell || !cell._node || !S.map) {
+    if (S.mapHover) { S.mapHover = null; renderMapInfo(); }
+    return;
+  }
+  if (S.mapHover === cell) return;
+  S.mapHover = cell;
+  const n = cell._node;
+  const pct = S.map.total ? (n.size / S.map.total) * 100 : 0;
+  const pctTxt = pct >= 0.1 ? pct.toFixed(1) + "%" : "<0.1%";
+  $("#mapInfo").innerHTML = `<b>${esc(mapNodeName(n))}</b> \u00b7 ${fmt(n.size)} \u00b7 ${pctTxt} \u00b7 ${esc(n.path || "")}`;
+});
+$("#mapCanvas").addEventListener("mouseleave", () => {
+  if (S.mapHover) { S.mapHover = null; renderMapInfo(); }
+});
+$("#mapCanvas").addEventListener("click", (e) => {
+  const cell = e.target.closest(".map-cell");
+  if (!cell) return;
+  // A click on a file block zooms into the folder that holds it.
+  const dirCell = cell._node.dir ? cell : cell.parentElement.closest(".map-cell.dir");
+  const n = dirCell && dirCell._node;
+  if (!n || !n.children || !n.children.length) return;
+  S.mapStack.push(n);
+  renderMap();
+});
+$("#mapCanvas").addEventListener("dblclick", (e) => {
+  const cell = e.target.closest(".map-cell");
+  const n = cell && cell._node;
+  if (n && !n.dir && n.path) api("/api/reveal", { path: n.path }).catch(() => {});
+});
+let mapResizeTimer = 0;
+window.addEventListener("resize", () => {
+  clearTimeout(mapResizeTimer);
+  mapResizeTimer = setTimeout(() => {
+    if (S.map && S.mapStack.length && !$("#map").classList.contains("hidden")) renderMap();
+  }, 150);
+});
 document.addEventListener("change", (e) => {
   if (!e.target.matches("input[data-dupe-path]") || !S.dupes) return;
   const k = key(e.target.dataset.dupePath);

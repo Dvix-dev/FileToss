@@ -8,7 +8,7 @@ use serde::Serialize;
 
 pub const TOP_FILES: usize = 500;
 
-fn ext_of(name: &str) -> String {
+pub(crate) fn ext_of(name: &str) -> String {
     Path::new(name)
         .extension()
         .and_then(|e| e.to_str())
