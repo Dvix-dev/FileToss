@@ -110,6 +110,34 @@
     </div>
     <div class="ledger-tools">
       <label><input type="checkbox" id="showKept"> <span data-i18n="showKept">show kept</span></label>
+      <div class="filters">
+        <select id="fltType" data-i18n-title="fltTypeTitle">
+          <option value="all" data-i18n="fltTypeAll">All types</option>
+          <option value="images" data-i18n="fltImages">Images</option>
+          <option value="videos" data-i18n="fltVideos">Videos</option>
+          <option value="audio" data-i18n="fltAudio">Audio</option>
+          <option value="docs" data-i18n="fltDocs">Documents</option>
+          <option value="archives" data-i18n="fltArchives">Archives</option>
+          <option value="installers" data-i18n="fltInstallers">Installers</option>
+          <option value="other" data-i18n="fltOther">Other files</option>
+        </select>
+        <select id="fltSize">
+          <option value="0" data-i18n="fltSizeAny">Any size</option>
+          <option value="10485760">&ge; 10 MB</option>
+          <option value="52428800">&ge; 50 MB</option>
+          <option value="104857600">&ge; 100 MB</option>
+          <option value="524288000">&ge; 500 MB</option>
+          <option value="1073741824">&ge; 1 GB</option>
+        </select>
+        <select id="fltAge">
+          <option value="0" data-i18n="fltAgeAny">Any date</option>
+          <option value="15552000" data-i18n="fltAge6m">Older than 6 months</option>
+          <option value="31536000" data-i18n="fltAge1y">Older than 1 year</option>
+          <option value="63072000" data-i18n="fltAge2y">Older than 2 years</option>
+        </select>
+        <button type="button" class="ghost tiny" id="fltBigOld" data-i18n="fltBigOld" data-i18n-title="fltBigOldTitle" title="Show the biggest files untouched for more than a year (≥ 50 MB)">Big &amp; old</button>
+        <button type="button" class="ghost tiny" id="fltClear" data-i18n="fltClear">Clear filters</button>
+      </div>
       <span class="dim" id="remaining"></span>
     </div>
     <ol class="rows" id="rows"></ol>

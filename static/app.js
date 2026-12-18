@@ -181,6 +181,23 @@ const I18N = {
     mapSmall: "small files (under 256 KB)",
     mapHint: "Click a folder to zoom in. Point at a block to see its size and path.",
     mapOfTotal: "of the map",
+    fltTypeTitle: "Filter by file type",
+    fltTypeAll: "All types",
+    fltImages: "Images",
+    fltVideos: "Videos",
+    fltAudio: "Audio",
+    fltDocs: "Documents",
+    fltArchives: "Archives",
+    fltInstallers: "Installers",
+    fltOther: "Other files",
+    fltSizeAny: "Any size",
+    fltAgeAny: "Any date",
+    fltAge6m: "Older than 6 months",
+    fltAge1y: "Older than 1 year",
+    fltAge2y: "Older than 2 years",
+    fltBigOld: "Big & old",
+    fltBigOldTitle: "Show the biggest files untouched for more than a year (50 MB or more)",
+    fltClear: "Clear filters",
     cleanTitle: "Guided cleanup",
     cleanLede: "Find common junk: temp files, caches, old installers, crash dumps and update leftovers. Review each group and send the whole group to the Recycle Bin.",
     cleanBtn: "Find junk",
@@ -385,6 +402,23 @@ const I18N = {
     mapSmall: "archivos pequeños (menos de 256 KB)",
     mapHint: "Haz clic en una carpeta para acercarte. Pasa el ratón por un bloque para ver su tamaño y ruta.",
     mapOfTotal: "del mapa",
+    fltTypeTitle: "Filtrar por tipo de archivo",
+    fltTypeAll: "Todos los tipos",
+    fltImages: "Imágenes",
+    fltVideos: "Vídeos",
+    fltAudio: "Audio",
+    fltDocs: "Documentos",
+    fltArchives: "Comprimidos",
+    fltInstallers: "Instaladores",
+    fltOther: "Otros archivos",
+    fltSizeAny: "Cualquier tamaño",
+    fltAgeAny: "Cualquier fecha",
+    fltAge6m: "Más de 6 meses",
+    fltAge1y: "Más de 1 año",
+    fltAge2y: "Más de 2 años",
+    fltBigOld: "Grandes y viejos",
+    fltBigOldTitle: "Muestra los archivos más grandes sin tocar durante más de un año (50 MB o más)",
+    fltClear: "Quitar filtros",
     cleanTitle: "Limpieza guiada",
     cleanLede: "Encuentra basura habitual: temporales, cachés, instaladores viejos, volcados y restos de actualizaciones. Revisa cada grupo y manda el grupo entero a la Papelera.",
     cleanBtn: "Buscar basura",
@@ -648,6 +682,7 @@ const S = {
   cleanPoll: null,
   cleanPending: null,
   cleanBusy: false,
+  filter: { type: "all", size: 0, age: 0 },
 };
 
 const isPhonePath = (p) => p.toLowerCase().startsWith("mtp:");
@@ -877,9 +912,44 @@ function openResult(r) {
 const isKept = (it) => S.kept.has(key(it.path));
 const isPending = (it) => S.pending.has(key(it.path));
 
+const TYPE_SETS = {
+  images: IMG,
+  videos: VID,
+  audio: AUD,
+  docs: new Set([".pdf", ".doc", ".docx", ".txt", ".md", ".rtf", ".odt", ".xls", ".xlsx", ".csv", ".ppt", ".pptx"]),
+  archives: new Set([".zip", ".rar", ".7z", ".tar", ".gz", ".iso", ".cab"]),
+  installers: new Set([".exe", ".msi", ".msix", ".msp", ".appx", ".dmg", ".pkg"]),
+};
+
+function passesFilter(it) {
+  const f = S.filter;
+  if (f.type === "other") {
+    if (it.isDir || Object.values(TYPE_SETS).some((s) => s.has(ext(it)))) return false;
+  } else if (f.type !== "all") {
+    if (it.isDir || !TYPE_SETS[f.type].has(ext(it))) return false;
+  }
+  if (f.size && it.size < f.size) return false;
+  if (f.age && it.mtime && Date.now() / 1000 - it.mtime < f.age) return false;
+  return true;
+}
+
 function visible() {
   if (!S.result) return [];
-  return S.result[S.mode].filter((it) => S.showKept || !isKept(it));
+  return S.result[S.mode].filter((it) => (S.showKept || !isKept(it)) && passesFilter(it));
+}
+
+function applyFilterControls() {
+  $("#fltType").value = S.filter.type;
+  $("#fltSize").value = String(S.filter.size);
+  $("#fltAge").value = String(S.filter.age);
+}
+
+function setFilters({ type, size, age }) {
+  S.filter = { type, size, age };
+  applyFilterControls();
+  S.touched = false;
+  S.sel = nextUndecided(visible(), 0);
+  render();
 }
 
 function nextUndecided(list, start) {
@@ -974,6 +1044,7 @@ function renderLedger() {
   document.querySelectorAll(".mode").forEach((b) => b.classList.toggle("on", b.dataset.mode === S.mode));
   const left = list.filter((it) => !isPending(it) && !isKept(it) && (it.size > 0 || it.pending)).length;
   $("#remaining").textContent = t("toJudge", { n: left });
+  $("#fltBigOld").classList.toggle("on", S.mode === "topFiles" && S.filter.size >= 52428800 && S.filter.age >= 31536000);
   const max = Math.max(1, ...list.map((i) => i.size));
   if (!list.length) {
     $("#rows").innerHTML = `<li class="empty-list">${esc(t("nothingHere"))}</li>`;
@@ -2004,6 +2075,22 @@ $("#btnKeep").onclick = keepCurrent;
 $("#btnPrev").onclick = () => move(-1);
 $("#btnNext").onclick = () => move(1);
 $("#cancelScan").onclick = cancelScan;
+const onFilterChange = () => {
+  const f = {
+    type: $("#fltType").value,
+    size: +$("#fltSize").value || 0,
+    age: +$("#fltAge").value || 0,
+  };
+  setFilters(f);
+};
+$("#fltType").onchange = onFilterChange;
+$("#fltSize").onchange = onFilterChange;
+$("#fltAge").onchange = onFilterChange;
+$("#fltBigOld").onclick = () => {
+  S.mode = "topFiles";
+  setFilters({ type: "all", size: 52428800, age: 31536000 });
+};
+$("#fltClear").onclick = () => setFilters({ type: "all", size: 0, age: 0 });
 $("#showKept").onchange = (e) => {
   const cur = current();
   S.showKept = e.target.checked;
