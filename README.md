@@ -145,6 +145,7 @@ Cierra la ventana negra de consola o pulsa `Ctrl+C` en ella. También puedes cer
 - **Mapa de almacenamiento**: vista de bloques tipo WinDirStat que corre en segundo plano, sin frenar el escaneo normal. Los bloques más grandes ocupan más espacio, se colorean por tipo de archivo y puedes hacer clic para acercarte a una carpeta.
 - **Limpieza guiada**: detecta temporales, cachés, instaladores viejos, volcados de errores y restos de actualizaciones. Los agrupa con su tamaño y puedes tirar un grupo entero a la Papelera con opción de deshacer.
 - **Filtros y vista «Grandes y viejos»**: filtra la lista por tipo, tamaño mínimo y antigüedad, o pulsa **Grandes y viejos** para ver los archivos de 50 MB o más sin tocar durante más de un año.
+- **Deshacer de la sesión con restauración real**: todo lo que tiras en la sesión aparece en la lista **Tirados hace poco**. Puedes devolver cualquier archivo o carpeta a su carpeta original desde la Papelera con **Restaurar**, **Restaurar todo** o la tecla `Z`.
 - **Ajustes con 9 temas**: botón **Ajustes** en la barra superior para elegir entre Papel, Medianoche, Terminal, Sakura, Bosque, Océano, Atardecer, Arcade y Mono. Cada tema tiene su propia paleta, tipografía y formas; la elección se guarda en el dispositivo.
 - **Interfaz en inglés y español**: selector **EN | ES** en la barra superior y en Ajustes, detección automática del idioma del navegador y preferencia guardada.
 - **Tamaño real de cada carpeta**, ordenado de mayor a menor, con contadores de archivos y bytes en directo.
@@ -297,7 +298,7 @@ Incluye **11 pruebas unitarias** (rangos HTTP, seguridad de rutas, escáner y le
 
 La interfaz incluida usa estos endpoints y campos JSON:
 
-`GET /api/info`, `GET /api/phones`, `GET /api/scan/status`, `GET /api/dupes/status`, `GET /api/peek?path=...`, `GET /api/file?path=...` (con `Range`), `POST /api/scan`, `POST /api/scan/cancel`, `POST /api/dupes`, `POST /api/dupes/cancel`, `POST /api/trash`, `POST /api/reveal`, `POST /api/open`, `POST /api/empty-bin`.
+`GET /api/info`, `GET /api/phones`, `GET /api/scan/status`, `GET /api/dupes/status`, `GET /api/peek?path=...`, `GET /api/file?path=...` (con `Range`), `POST /api/scan`, `POST /api/scan/cancel`, `POST /api/dupes`, `POST /api/dupes/cancel`, `POST /api/trash`, `POST /api/restore`, `POST /api/reveal`, `POST /api/open`, `POST /api/empty-bin`.
 
 Todos los `POST` requieren la cabecera `X-FileToss: 1`. No hay límite diario ni licencias: borrar es gratis e ilimitado.
 

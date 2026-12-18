@@ -28,7 +28,7 @@ mod platform {
     use std::ffi::{c_void, OsStr};
     use std::os::windows::ffi::OsStrExt;
     use std::os::windows::process::CommandExt;
-    use std::path::Path;
+    use std::path::{Path, PathBuf};
     use std::process::Command;
 
     use windows::core::PCWSTR;
@@ -84,6 +84,101 @@ mod platform {
         if op.fAnyOperationsAborted.as_bool() || std::fs::symlink_metadata(&abs).is_ok() {
             return Err("Cancelled - item was not removed.".to_string());
         }
+        Ok(())
+    }
+
+    /// Read the original path stored in a `$I` metadata file inside the Recycle Bin.
+    fn parse_recycle_info(path: &Path) -> Option<String> {
+        let data = std::fs::read(path).ok()?;
+        if data.len() < 28 {
+            return None;
+        }
+        let version = u64::from_le_bytes(data[0..8].try_into().ok()?);
+        let (offset, chars) = if version == 2 {
+            let len = u32::from_le_bytes(data[24..28].try_into().ok()?) as usize;
+            (28usize, len)
+        } else if version == 1 {
+            (24usize, 260usize)
+        } else {
+            return None;
+        };
+        let end = offset.saturating_add(chars.saturating_mul(2)).min(data.len());
+        if end <= offset {
+            return None;
+        }
+        let mut units = Vec::with_capacity((end - offset) / 2);
+        for chunk in data[offset..end].chunks_exact(2) {
+            units.push(u16::from_le_bytes([chunk[0], chunk[1]]));
+        }
+        while units.last() == Some(&0) {
+            units.pop();
+        }
+        if units.is_empty() {
+            return None;
+        }
+        Some(String::from_utf16_lossy(&units))
+    }
+
+    fn norm_cmp(s: &str) -> String {
+        let t = s.trim().trim_start_matches("\\\\?\\").replace('/', "\\");
+        let t = t.trim_end_matches('\\');
+        t.to_lowercase()
+    }
+
+    /// Move an item back from the Windows Recycle Bin to its original path.
+    pub fn restore_from_recycle_bin(original: &Path) -> Result<(), String> {
+        let abs = absolute_clean(original);
+        if std::fs::symlink_metadata(&abs).is_ok() {
+            return Err("Something with that name is already in the original folder.".to_string());
+        }
+        let abs_str = abs.to_string_lossy();
+        if abs_str.len() < 3 || abs_str.as_bytes()[1] != b':' {
+            return Err("It is not in the Recycle Bin anymore.".to_string());
+        }
+        let bin_root = PathBuf::from(format!("{}:\\$Recycle.Bin", &abs_str[..1]));
+        let want = norm_cmp(&abs_str);
+        let mut found: Option<(PathBuf, PathBuf)> = None;
+        if let Ok(sids) = std::fs::read_dir(&bin_root) {
+            'outer: for sid in sids.flatten() {
+                let dir = sid.path();
+                if !dir.is_dir() {
+                    continue;
+                }
+                let Ok(entries) = std::fs::read_dir(&dir) else {
+                    continue;
+                };
+                for entry in entries.flatten() {
+                    let p = entry.path();
+                    let Some(fname) = p.file_name().and_then(|n| n.to_str()) else {
+                        continue;
+                    };
+                    let Some(rest) = fname.strip_prefix("$I") else {
+                        continue;
+                    };
+                    let Some(orig) = parse_recycle_info(&p) else {
+                        continue;
+                    };
+                    if norm_cmp(&orig) != want {
+                        continue;
+                    }
+                    let rpath = dir.join(format!("$R{rest}"));
+                    if std::fs::symlink_metadata(&rpath).is_err() {
+                        continue;
+                    }
+                    found = Some((rpath, p));
+                    break 'outer;
+                }
+            }
+        }
+        let Some((rpath, ipath)) = found else {
+            return Err("It is not in the Recycle Bin anymore.".to_string());
+        };
+        if let Some(parent) = abs.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| format!("Couldn't recreate the original folder: {e}"))?;
+        }
+        std::fs::rename(&rpath, &abs).map_err(|e| format!("Couldn't move it back: {e}"))?;
+        let _ = std::fs::remove_file(&ipath);
         Ok(())
     }
 
@@ -324,6 +419,83 @@ mod platform {
     }
 
     #[cfg(target_os = "linux")]
+    fn hex_val(b: u8) -> Option<u8> {
+        match b {
+            b'0'..=b'9' => Some(b - b'0'),
+            b'a'..=b'f' => Some(b - b'a' + 10),
+            b'A'..=b'F' => Some(b - b'A' + 10),
+            _ => None,
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    fn percent_decode(s: &str) -> String {
+        let bytes = s.as_bytes();
+        let mut out = Vec::with_capacity(bytes.len());
+        let mut i = 0;
+        while i < bytes.len() {
+            if bytes[i] == b'%' && i + 2 < bytes.len() {
+                if let (Some(hi), Some(lo)) = (hex_val(bytes[i + 1]), hex_val(bytes[i + 2])) {
+                    out.push((hi << 4) | lo);
+                    i += 3;
+                    continue;
+                }
+            }
+            out.push(bytes[i]);
+            i += 1;
+        }
+        String::from_utf8_lossy(&out).into_owned()
+    }
+
+    #[cfg(target_os = "linux")]
+    pub fn restore_from_recycle_bin(original: &Path) -> Result<(), String> {
+        let abs = absolute_clean(original);
+        if fs::symlink_metadata(&abs).is_ok() {
+            return Err("Something with that name is already in the original folder.".to_string());
+        }
+        let base = trash_dir();
+        let info_dir = base.join("info");
+        let files_dir = base.join("files");
+        let want = abs.to_string_lossy().into_owned();
+        let mut found: Option<(PathBuf, PathBuf)> = None;
+        if let Ok(rd) = fs::read_dir(&info_dir) {
+            for entry in rd.flatten() {
+                let p = entry.path();
+                if p.extension().and_then(OsStr::to_str) != Some("trashinfo") {
+                    continue;
+                }
+                let Ok(text) = fs::read_to_string(&p) else {
+                    continue;
+                };
+                let Some(pl) = text.lines().find_map(|l| l.strip_prefix("Path=")) else {
+                    continue;
+                };
+                if percent_decode(pl) != want {
+                    continue;
+                }
+                let Some(name) = p.file_stem().and_then(OsStr::to_str) else {
+                    continue;
+                };
+                let rpath = files_dir.join(name);
+                if fs::symlink_metadata(&rpath).is_ok() {
+                    found = Some((rpath, p));
+                    break;
+                }
+            }
+        }
+        let Some((rpath, ipath)) = found else {
+            return Err("It is not in the Recycle Bin anymore.".to_string());
+        };
+        if let Some(parent) = abs.parent() {
+            fs::create_dir_all(parent)
+                .map_err(|e| format!("Couldn't recreate the original folder: {e}"))?;
+        }
+        move_item(&rpath, &abs).map_err(|e| format!("Couldn't move it back: {e}"))?;
+        let _ = fs::remove_file(&ipath);
+        Ok(())
+    }
+
+    #[cfg(target_os = "linux")]
     fn percent_encode(s: &str) -> String {
         let mut out = String::new();
         for &b in s.as_bytes() {
@@ -427,6 +599,43 @@ mod platform {
             .to_string();
         let dest = unique_dest(&dir, &original);
         move_item(&abs, &dest).map_err(|e| format!("Couldn't move it to the Trash: {e}"))
+    }
+
+    #[cfg(target_os = "macos")]
+    pub fn restore_from_recycle_bin(original: &Path) -> Result<(), String> {
+        let abs = absolute_clean(original);
+        if fs::symlink_metadata(&abs).is_ok() {
+            return Err("Something with that name is already in the original folder.".to_string());
+        }
+        let dir = trash_dir();
+        let name = abs
+            .file_name()
+            .and_then(OsStr::to_str)
+            .unwrap_or("")
+            .to_string();
+        if name.is_empty() {
+            return Err("It is not in the Recycle Bin anymore.".to_string());
+        }
+        let mut found: Option<PathBuf> = None;
+        if let Ok(rd) = fs::read_dir(&dir) {
+            for entry in rd.flatten() {
+                let n = entry.file_name();
+                let n = n.to_string_lossy();
+                if n == name || n.starts_with(&format!("{name} (")) {
+                    found = Some(entry.path());
+                    break;
+                }
+            }
+        }
+        let Some(rpath) = found else {
+            return Err("It is not in the Recycle Bin anymore.".to_string());
+        };
+        if let Some(parent) = abs.parent() {
+            fs::create_dir_all(parent)
+                .map_err(|e| format!("Couldn't recreate the original folder: {e}"))?;
+        }
+        move_item(&rpath, &abs).map_err(|e| format!("Couldn't move it back: {e}"))?;
+        Ok(())
     }
 
     fn entry_size(path: &Path) -> u64 {

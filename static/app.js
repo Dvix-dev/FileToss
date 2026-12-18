@@ -96,7 +96,7 @@ const I18N = {
     toastCant: "Couldn't {action} {name}: {message}",
     toastNothingUndo: "Nothing to undo",
     toastAlreadyPhone: "{name} was already deleted from the phone — that can't be undone",
-    toastAlreadyBin: "{name} is already in the Recycle Bin — restore it from there if needed",
+    toastAlreadyBin: "{name} is no longer in the Recycle Bin",
     toastBack: "Back: {name}",
     toastCopyPhone: "Copying {name} from the phone to open it…",
     toastConfirmBin: "Confirm in the Windows dialog — it may pop up behind this window",
@@ -229,6 +229,13 @@ const I18N = {
     cleanDesc_dumps: "Crash reports and memory dumps.",
     cleanDesc_updates: "Leftovers from Windows updates.",
     toastCleanBinning: "Binning {group}: <b>{size}</b> ({items}) — <kbd>Z</kbd> to undo",
+    sessionTitle: "Recently binned",
+    sessionHint: "They stay in the Recycle Bin. Restore any of them to its original folder.",
+    sessionRestore: "Restore",
+    sessionRestoreAll: "Restore all",
+    toastRestored: "Restored: <b>{name}</b>",
+    toastRestoreFailed: "Couldn't restore {name}: {message}",
+    toastRestoreAllDone: "Restored {n} items to their original folders.",
   },
   es: {
     docTitle: "FileToss - Encuentra lo que llena tu PC",
@@ -317,7 +324,7 @@ const I18N = {
     toastCant: "No se pudo {action} {name}: {message}",
     toastNothingUndo: "Nada que deshacer",
     toastAlreadyPhone: "{name} ya se borró del teléfono — eso no se puede deshacer",
-    toastAlreadyBin: "{name} ya está en la Papelera — restáuralo desde allí si lo necesitas",
+    toastAlreadyBin: "{name} ya no está en la Papelera",
     toastBack: "Deshecho: {name}",
     toastCopyPhone: "Copiando {name} del teléfono para abrirlo…",
     toastConfirmBin: "Confirma en el diálogo de Windows — puede aparecer detrás de esta ventana",
@@ -450,6 +457,13 @@ const I18N = {
     cleanDesc_dumps: "Informes de errores y volcados de memoria.",
     cleanDesc_updates: "Restos de las actualizaciones de Windows.",
     toastCleanBinning: "Tirando {group}: <b>{size}</b> ({items}) — <kbd>Z</kbd> para deshacer",
+    sessionTitle: "Tirados hace poco",
+    sessionHint: "Siguen en la Papelera. Restaura cualquiera a su carpeta original.",
+    sessionRestore: "Restaurar",
+    sessionRestoreAll: "Restaurar todo",
+    toastRestored: "Restaurado: <b>{name}</b>",
+    toastRestoreFailed: "No se pudo restaurar {name}: {message}",
+    toastRestoreAllDone: "Restaurados {n} elementos a sus carpetas originales.",
   },
 };
 
@@ -597,6 +611,9 @@ const SERVER_ES = {
   "Invalid ZIP central directory.": "Directorio central ZIP no válido.",
   "Invalid ZIP central directory entry.": "Entrada del directorio central ZIP no válida.",
   "Cancelled - item was not removed.": "Cancelado: el elemento no se eliminó.",
+  "Files deleted from a phone can't be restored.": "Los archivos borrados de un teléfono no se pueden restaurar.",
+  "It is not in the Recycle Bin anymore.": "Ya no está en la Papelera.",
+  "Something with that name is already in the original folder.": "Ya hay algo con ese nombre en la carpeta original.",
 };
 
 function trServer(msg) {
@@ -661,6 +678,8 @@ const S = {
   pending: new Map(),          // key -> {item, timer}
   kept: new Set(JSON.parse(localStorage.getItem("filetoss.kept") || "[]")),
   undo: [],
+  history: [],               // local items binned this session, newest last
+  restoreBusy: false,
   freed: { pc: 0, phone: 0 },
   polling: null,
   previewToken: 0,
@@ -820,6 +839,7 @@ function applyLanguage(lang) {
     else if (S.mapRoot) $("#mapSub").textContent = S.mapRoot;
   }
   if (!$("#clean").classList.contains("hidden") && S.clean) renderClean();
+  renderSession();
   if (!$("#scanning").classList.contains("hidden") && S.scanStatus) {
     $("#scanFiles").textContent = t("scanFilesLive", { files: num(S.scanStatus.files), secs: S.scanStatus.elapsed.toFixed(1) });
   }
@@ -1185,6 +1205,83 @@ function flash(btn) {
   setTimeout(() => btn.classList.remove("hit"), 140);
 }
 
+/* ---------------- session history ---------------- */
+
+function recordTrash(item) {
+  if (isPhonePath(item.path)) return;
+  S.history = S.history.filter((h) => key(h.path) !== key(item.path));
+  S.history.push({ path: item.path, name: item.name, size: item.size || 0, isDir: !!(item.isDir || item.dir) });
+  renderSession();
+}
+
+function renderSession() {
+  const boxes = document.querySelectorAll(".session-box");
+  if (!boxes.length) return;
+  const items = S.history;
+  const html = !items.length ? "" : `
+    <div class="session-head">
+      <div><span class="session-title">${esc(t("sessionTitle"))}</span> <span class="dim">${esc(t("sessionHint"))}</span></div>
+      <button type="button" class="ghost tiny" data-session-restore="all"${S.restoreBusy ? " disabled" : ""}>${esc(t("sessionRestoreAll"))}</button>
+    </div>
+    <ul class="session-list">${items.slice().reverse().map((h) =>
+      `<li><span class="session-name">${h.isDir ? esc(t("dirTag")) + " " : ""}${esc(h.name)}</span><span class="session-size">${fmt(h.size)}</span><button type="button" class="ghost tiny" data-session-restore="${esc(h.path)}"${h.busy || S.restoreBusy ? " disabled" : ""}>${esc(t("sessionRestore"))}</button></li>`).join("")}</ul>`;
+  boxes.forEach((b) => { b.innerHTML = html; b.classList.toggle("hidden", !items.length); });
+}
+
+async function restoreItem(path) {
+  const m = S.history.find((h) => key(h.path) === key(path));
+  if (!m || m.busy || S.restoreBusy) return false;
+  m.busy = true;
+  renderSession();
+  try {
+    const res = await api("/api/restore", { path: m.path });
+    S.history = S.history.filter((h) => h !== m);
+    if (res.bin) renderBin(res.bin);
+    if (res.drives) renderDrives(res.drives, res.phones);
+    if (res.bin && !res.bin.items) $("#emptyBin").classList.remove("nudge");
+    toast(t("toastRestored", { name: esc(m.name) }), { ms: 2600 });
+    renderSession();
+    if (S.result && !$("#work").classList.contains("hidden") && under(m.path, S.result.root)) {
+      scan(S.result.root, true);
+    }
+    return true;
+  } catch (e) {
+    m.busy = false;
+    toast(t("toastRestoreFailed", { name: esc(m.name), message: esc(trServer(e.message)) }), { err: true, ms: 5000 });
+    renderSession();
+    return false;
+  }
+}
+
+async function restoreAllSession() {
+  if (S.restoreBusy || !S.history.length) return;
+  const list = S.history.slice().reverse();
+  S.restoreBusy = true;
+  renderSession();
+  let ok = 0, failed = 0;
+  for (const h of list) {
+    try {
+      const res = await api("/api/restore", { path: h.path });
+      ok++;
+      S.history = S.history.filter((x) => x !== h);
+      if (res.bin) renderBin(res.bin);
+      if (res.drives) renderDrives(res.drives, res.phones);
+    } catch (e) {
+      failed++;
+      toast(t("toastRestoreFailed", { name: esc(h.name), message: esc(trServer(e.message)) }), { err: true, ms: 5000 });
+    }
+  }
+  S.restoreBusy = false;
+  if (S.bin && !S.bin.items) $("#emptyBin").classList.remove("nudge");
+  renderSession();
+  if (ok) {
+    toast(esc(t("toastRestoreAllDone", { n: num(ok) })), { ms: 3500 });
+    if (S.result && !$("#work").classList.contains("hidden") && list.some((h) => under(h.path, S.result.root))) {
+      scan(S.result.root, true);
+    }
+  }
+}
+
 /* ---------------- actions ---------------- */
 
 function advanceAfter(it, oldIdx) {
@@ -1224,6 +1321,7 @@ async function commitBin(k) {
     const res = await api("/api/trash", { path: p.item.path });
     S.pending.delete(k);
     S.freed[isPhonePath(p.item.path) ? "phone" : "pc"] += p.item.size;
+    recordTrash(p.item);
     if (!isPhonePath(p.item.path)) {
       $("#emptyBin").classList.add("nudge");
       if (!S.binHint) {
@@ -1292,9 +1390,15 @@ function undo() {
   } else {
     const p = S.pending.get(a.k);
     if (!p) {
-      toast(isPhonePath(a.item.path)
-        ? esc(t("toastAlreadyPhone", { name: a.item.name }))
-        : esc(t("toastAlreadyBin", { name: a.item.name })), { ms: 5000 });
+      if (isPhonePath(a.item.path)) {
+        toast(esc(t("toastAlreadyPhone", { name: a.item.name })), { ms: 5000 });
+        return;
+      }
+      if (S.history.some((h) => key(h.path) === a.k)) {
+        restoreItem(a.item.path);
+        return;
+      }
+      toast(esc(t("toastAlreadyBin", { name: a.item.name })), { ms: 5000 });
       return;
     }
     clearTimeout(p.timer);
@@ -1523,6 +1627,7 @@ async function binSelectedDupes() {
       const res = await api("/api/trash", { path: f.path });
       ok++;
       movedBytes += f.size;
+      recordTrash(f);
       S.dupeSel.delete(key(f.path));
       removeDupeFile(f.path);
       if (res.bin) renderBin(res.bin);
@@ -1692,6 +1797,7 @@ async function commitCleanGroup(cat) {
       ok++;
       movedBytes += it.size;
       done.add(it.path);
+      recordTrash(it);
       lastRes = res;
     } catch (e) {
       failed++;
@@ -2059,6 +2165,12 @@ document.addEventListener("click", (e) => {
   if (dupeSpot) { startDupesScan(dupeSpot.dataset.dupesPath); return; }
   const cleanBin = e.target.closest("[data-clean-cat]");
   if (cleanBin) { cleanBinGroup(cleanBin.dataset.cleanCat); return; }
+  const sessBtn = e.target.closest("[data-session-restore]");
+  if (sessBtn) {
+    const v = sessBtn.dataset.sessionRestore;
+    if (v === "all") restoreAllSession(); else restoreItem(v);
+    return;
+  }
   const mapSpot = e.target.closest(".map-spot");
   if (mapSpot) { startMapScan(mapSpot.dataset.mapPath); return; }
   const mapCrumb = e.target.closest("[data-map-node]");
@@ -2125,7 +2237,12 @@ $("#emptyBin").onclick = async () => {
   const res = await api("/api/empty-bin", {}).catch((x) => toast(esc(trServer(x.message)), { err: true }));
   if (res && res.bin) {
     renderBin(res.bin); renderDrives(res.drives);
-    if (!res.bin.items) { $("#emptyBin").classList.remove("nudge"); toast(esc(t("toastBinEmptied"))); }
+    if (!res.bin.items) {
+      $("#emptyBin").classList.remove("nudge");
+      S.history = [];
+      renderSession();
+      toast(esc(t("toastBinEmptied")));
+    }
   }
 };
 $("#dupesForm").addEventListener("submit", (e) => {

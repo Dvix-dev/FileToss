@@ -73,6 +73,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/cleanup/status", get(api_cleanup_status))
         .route("/api/cleanup/cancel", post(api_cleanup_cancel))
         .route("/api/trash", post(api_trash))
+        .route("/api/restore", post(api_restore))
         .route("/api/reveal", post(api_reveal))
         .route("/api/open", post(api_open))
         .route("/api/empty-bin", post(api_empty_bin))
@@ -846,6 +847,39 @@ async fn api_trash(State(state): State<AppState>, body: axum::body::Bytes) -> Re
         Err(e) => json_err(
             StatusCode::INTERNAL_SERVER_ERROR,
             format!("Delete failed: {e}"),
+        ),
+    }
+}
+
+async fn api_restore(State(_state): State<AppState>, body: axum::body::Bytes) -> Response {
+    let req: TrashReq = match parse_body(&body) {
+        Ok(r) => r,
+        Err(e) => return json_err(StatusCode::BAD_REQUEST, e),
+    };
+    let path = req.path;
+    if safety::is_phone_path(&path) {
+        return json_err(
+            StatusCode::BAD_REQUEST,
+            "Files deleted from a phone can't be restored.",
+        );
+    }
+    if path.trim().is_empty() {
+        return json_err(StatusCode::BAD_REQUEST, "That folder doesn't exist.");
+    }
+    let abs = absolute_clean(Path::new(&path));
+    let outcome = tokio::task::spawn_blocking(move || -> Result<Value, String> {
+        shell::restore_from_recycle_bin(&abs)?;
+        let bin = shell::recycle_bin_info();
+        let drives = shell::drives();
+        Ok(json!({"ok": true, "bin": bin, "drives": drives}))
+    })
+    .await;
+    match outcome {
+        Ok(Ok(v)) => Json(v).into_response(),
+        Ok(Err(e)) => json_err(StatusCode::INTERNAL_SERVER_ERROR, e),
+        Err(e) => json_err(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Restore failed: {e}"),
         ),
     }
 }
